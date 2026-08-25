@@ -697,6 +697,11 @@
       "Not on the native list → attempted near-native via the Transformers backend (--model-impl transformers)",
     "Qwen3_5MoeForCausalLM — 엔진 레지스트리 미등록, 지원 확인/실측 필요":
       "Qwen3_5MoeForCausalLM — not registered in the engine's architecture list, support unconfirmed/needs a real test",
+    // --- data/models.json: ornith-1.5-9b ---
+    "하이브리드 Gated DeltaNet(선형)/Gated Attention 4:1 교차 — 32층 중 풀어텐션(KV 보유) 8개 층만, 나머지 24층은 선형어텐션(RNN형 고정 상태) · 9.65B dense(비전 타워 포함, 공식 표기 9B) · 네이티브 비전-언어 멀티모달(image-text-to-text) · 262,144 컨텍스트(YaRN으로 약 1,000,000 확장) · MIT 라이선스 · 아키텍처 Qwen3_5ForConditionalGeneration — vLLM 0.27.0 네이티브 등록(qwen3_5 모듈) · SGLang v0.5.13+ 네이티브(qwen3_5.py EntryClass)":
+      "Hybrid Gated DeltaNet (linear)/Gated Attention in a 4:1 interleave — only 8 of 32 layers run full attention and carry KV, the other 24 run linear attention with a constant recurrent state · 9.65B dense (incl. vision tower; officially named 9B) · native vision-language multimodal (image-text-to-text) · 262,144 context (extensible to ≈ 1,000,000 via YaRN) · MIT license · architecture Qwen3_5ForConditionalGeneration — natively registered in vLLM 0.27.0 (qwen3_5 module) · SGLang v0.5.13+ native (qwen3_5.py EntryClass)",
+    "Qwen3_5ForConditionalGeneration — 엔진 레지스트리 미등록, 지원 확인/실측 필요":
+      "Qwen3_5ForConditionalGeneration — not registered in the engine's architecture list, support unconfirmed/needs a real test",
 
     // --- data/models.json: qwen3.8-27b ---
     "하이브리드 Gated DeltaNet(선형)/Gated Attention 4:1 교차 — 64층 중 풀어텐션(KV 보유) 16개 층만, 나머지 48층은 선형어텐션(RNN형 고정 상태) · 네이티브 비전-언어(이미지·비디오) 멀티모달 · 262,144 컨텍스트(최대 1M 확장 가능)":
