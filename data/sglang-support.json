@@ -127,6 +127,7 @@
     "MiniMaxM2ForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null, "note": {"ko": "MiniMax M2 — SGLang 파서 미확인, 실측 권장.", "en": "MiniMax M2 — no confirmed SGLang parser, testing recommended."}},
     "NemotronHForCausalLM": {"tool_parser": "llama3", "reasoning_parser": null, "note": {"ko": "Nemotron H — llama3 템플릿 시도, 실측 권장.", "en": "Nemotron H — try the llama3 template, testing recommended."}},
     "GraniteMoeHybridForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null, "note": {"ko": "Granite 하이브리드 — SGLang 전용 파서 미확인, pythonic/커스텀.", "en": "Granite hybrid — no confirmed SGLang parser, pythonic / custom."}},
+    "GraniteForCausalLM": {"tool_parser": "qwen3_coder", "reasoning_parser": null, "note": {"ko": "Granite 4.2(dense) — SGLang tool-calling 문서 + IBM 모델 카드 명시 --tool-call-parser qwen3_coder(auto도 qwen3_coder로 해석) · --reasoning-parser auto는 카드에서 확인, 등록 파서명 미확인.", "en": "Granite 4.2 (dense) — SGLang tool-calling docs + IBM model card specify --tool-call-parser qwen3_coder (auto resolves to qwen3_coder) · --reasoning-parser auto is confirmed in the card; registered reasoning parser name unconfirmed."}},
     "Gemma3ForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null, "note": {"ko": "Gemma는 네이티브 파서 없음 — pythonic/커스텀 chat_template.", "en": "Gemma has no native parser — pythonic / custom chat_template."}},
     "Gemma4ForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null},
     "Gemma4ForConditionalGeneration": {"tool_parser": "pythonic", "reasoning_parser": null}
