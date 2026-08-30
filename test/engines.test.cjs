@@ -40,9 +40,11 @@ ok("all curated resolve valid TRT-LLM tier (H100)", models.every(m => VALID.has(
 
 // ---- arch-match verdicts (curated) ---------------------------------------
 {
-  const v = sglangVerdict({ curated: M("glm-5.2") }, sg, H100);       // Glm4MoeForCausalLM -> native
+  const v = sglangVerdict({ curated: M("glm-5.2") }, sg, H100);       // GlmMoeDsaForCausalLM -> native
   ok("SGLang glm-5.2 native", v.tier === "native" && v.ok === true);
-  ok("SGLang carries arch", v.arch === "Glm4MoeForCausalLM");
+  ok("SGLang carries arch", v.arch === "GlmMoeDsaForCausalLM");
+  const v53 = sglangVerdict({ curated: M("glm-5.3") }, sg, H100);     // glm_moe_dsa -> native
+  ok("SGLang glm-5.3 native", v53.tier === "native" && v53.ok === true && v53.arch === "GlmMoeDsaForCausalLM");
   const d = sglangVerdict({ curated: M("kimi-k2.7-code") }, sg, H100); // DeepseekV3 -> native (MLA strength)
   ok("SGLang deepseek native", d.tier === "native");
   const nem = sglangVerdict({ curated: M("nemotron-3-nano") }, sg, H100); // NemotronH hybrid -> partial

@@ -44,8 +44,10 @@ async function totalParamsB() {
     const idx = await getJson(`https://huggingface.co/${hf}/resolve/main/model.safetensors.index.json`);
     const bytes = idx.metadata && idx.metadata.total_size;
     if (!bytes) return null;
-    // dtype from config later; assume 2 bytes/param (bf16/fp16) unless fp8 checkpoint.
-    return +(bytes / 2 / 1e9).toFixed(2);
+    // FP8 checkpoints store ~1 byte/param; assume bf16/fp16 (2 bytes) otherwise.
+    const q = cfg.quantization_config || t.quantization_config;
+    const fp8 = q && /^fp8/i.test(String(q.quant_method || q.quant_algo || ""));
+    return +(bytes / (fp8 ? 1 : 2) / 1e9).toFixed(2);
   } catch { return null; }
 }
 
