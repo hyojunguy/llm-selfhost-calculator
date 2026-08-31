@@ -679,6 +679,20 @@
 
   // Korean-source -> English for strings that live in the data files (translated at render).
   const DATA = {
+    "770B MoE 플래그십(토큰당 49B active, 오픈소스 프런티어 주장) — Gated DSA 스파스 어텐션(MLA kv_lora 512 + rope 64, 인덱서 32×128, index_topk 2048, IndexCache로 크로스레이어 인덱스 재사용 — 표시 KV = 78층 × 1600 보수적 상한, 실제는 top-2048 스파스 선택으로 훨씬 작음) · MoE(routed 256 중 top-8 + 공유 1, 첫 1층 dense FFN) · iHC identity Hyper-Connections(4 residual streams) · 내장 MTP 1층(총 10B / active 0.7B, 770B에서 제외) · 1,048,576 컨텍스트 · 텍스트 전용(en/zh) · FP8 네이티브 체크포인트(tencent/Hy4-preview-FP8) + BF16 · Apache 2.0 · 공인 한계: 복잡한 태스크에 오래 걸리고 과다 검증(over-verification) 경향":
+      "770B MoE flagship (49B active per token, claims the open-source frontier) - Gated DSA sparse attention (MLA kv_lora 512 + rope 64, indexer 32x128, index_topk 2048, IndexCache cross-layer index reuse; shown KV = 78 layers x 1600 conservative upper bound, actual is much smaller due to top-2048 sparse selection) · MoE (top-8 of 256 routed + 1 shared, first layer dense FFN) · iHC identity Hyper-Connections (4 residual streams) · native MTP 1 layer (10B total / 0.7B active, excluded from the 770B) · 1,048,576 context · text-only (en/zh) · FP8 native checkpoint (tencent/Hy4-preview-FP8) + BF16 · Apache 2.0 · known limitation: tends to be slow on complex tasks and over-verifies",
+    "HYV4ForCausalLM — vLLM upstream에 머지(main supported_models에 tencent/Hy4-preview·FP8 등록, hy_v4 툴/추론 파서 + FLASHMLA_SPARSE 백엔드)되었으나 릴리즈된 v0.28.0에는 미포함 → 공식 전용 Docker 이미지 vllm/vllm-openai:hy4-preview":
+      "HYV4ForCausalLM - merged into vLLM upstream (tencent/Hy4-preview/FP8 listed in main's supported_models, hy_v4 tool/reasoning parsers + FLASHMLA_SPARSE backend) but not in released v0.28.0 -> official dedicated Docker image vllm/vllm-openai:hy4-preview",
+    "공식 레시피: --tensor-parallel-size 8 --attention-backend FLASHMLA_SPARSE --speculative-config {num_speculative_tokens:3, method:mtp} --tool-call-parser hy_v4 --reasoning-parser hy_v4 · FP8 체크포인트(tencent/Hy4-preview-FP8) 기준":
+      "Official recipe: --tensor-parallel-size 8 --attention-backend FLASHMLA_SPARSE --speculative-config {num_speculative_tokens:3, method:mtp} --tool-call-parser hy_v4 --reasoning-parser hy_v4 · FP8 checkpoint (tencent/Hy4-preview-FP8) baseline",
+    "HYV4ForCausalLM — SGLang v0.5.18 네이티브 미등록, 공식 전용 Docker 이미지 lmsysorg/sglang:hy4-preview (모델 카드)":
+      "HYV4ForCausalLM - not registered in SGLang v0.5.18 natively; official dedicated Docker image lmsysorg/sglang:hy4-preview (model card)",
+    "공식 레시피: --tp-size 8 --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --tool-call-parser auto --reasoning-parser auto · FP8 체크포인트":
+      "Official recipe: --tp-size 8 --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --tool-call-parser auto --reasoning-parser auto · FP8 checkpoint",
+    "HYV4ForCausalLM — 엔진 서포트 매트릭스 미등록, 지원 확인/실측 필요 · Gated DSA(MLA+인덱서)는 신규 어텐션 아키텍처로 TRT-LLM 경로가 없음":
+      "HYV4ForCausalLM - not listed in the engine support matrix; needs verification/measurement · Gated DSA (MLA + indexer) is a new attention architecture with no TRT-LLM path",
+    "Tencent Hy4 Preview — SGLang v0.5.18 네이티브 미등록, 공식 전용 Docker 이미지 lmsysorg/sglang:hy4-preview (모델 카드)":
+      "Tencent Hy4 Preview - not registered in SGLang v0.5.18 natively; official dedicated Docker image lmsysorg/sglang:hy4-preview (model card)",
 
     // --- data/models.json: glm-5.3 (+ glm-5.2 arch fix, sglang arch_support) ---
     "GLM-5.2와 동일한 베이스 모델(모든 개선은 post-training — Z.ai Code Bench +50%, Terminal Bench 3.0·Agents' Last Exam 오픈소스 SOTA) · MLA(kv_lora 512 + rope 64) + DSA IndexShare 스파스 어텐션(인덱서 32×128, 4층 공유, index_topk 2048 — 표시 KV = 78층 × 1600 보수적 상한, 실제는 DSA top-2048 스파스 선택으로 훨씬 작음) · MoE(routed 256 중 top-8 + 공유 1, 첫 3층 dense) · MTP 1층 스펙추레이티브 디코딩 · reasoning_effort low/high/max(기본 max) · 텍스트 전용(en/zh) · 1,048,576 컨텍스트 · FP8 네이티브 체크포인트(~753 GiB, 141 샤드) + 별도 BF16 레포(zai-org/GLM-5.3-BF16, 멀티노드 필요) · GLM-5.3 License(12개월 MaaS 매출 100억 달러 초과 시 Z.AI 보안 리뷰 조건부)":
