@@ -1200,6 +1200,16 @@
       "Picking a speaker native to the text language is the card's recommendation.",
     "generate_custom_voice에 스타일 지시를 넘길 수 있습니다.":
       "A style directive can be passed to generate_custom_voice.",
+    "OpenBMB MiniCPM5 시리즈 두 번째(1B 후속) — 2B 클래스 오픈소스 SOTA 주장(동급 비교세트 avg 53.9, 4B급 최대 51.1도 상회) · 표준 LlamaForCausalLM · GQA 16Q/2KV(kv_dim 256) · 42층 · 131,072 컨텍스트 · 온디바이스·엣지 타겟(RL+OPD 포스트트레이닝) · 툴콜링·장문맥·에이전트 강조 · UltraData 계열 학습셋 공개 · MiniCPM5-2B-DSpark 드래프트 모델(스펙추레이티브 디코딩) 별도 제공 · Apache-2.0":
+      "Second model in the OpenBMB MiniCPM5 series (following the 1B) - claims 2B-class open-source SOTA (avg 53.9 in its comparison set, beating even the 4B-class best of 51.1) · standard LlamaForCausalLM · GQA 16Q/2KV (kv_dim 256) · 42 layers · 131,072 context · on-device/edge target (RL+OPD post-training) · tool-calling, long-context and agent emphasis · UltraData training datasets released alongside · MiniCPM5-2B-DSpark draft model (speculative decoding) shipped separately · Apache-2.0",
+    "SparkLLM(XHToken) 온디바이스 에이전트 모델(1.7B 시스터) — 하이브리드 어텐션(36층: 풀 9 + 슬라이딩윈도우 27, SW 512 — 표시 KV = 36층 × 1024 보수적 상한, 1M 컨텍스트 실제 ≈18 GiB) · head_dim 256 · GQA 16Q/4KV · 1,048,576 네이티브 컨텍스트 · 200+ 언어 · 커스텀 아키텍처 Spark2_5ForCausalLM(auto_map, trust_remote_code) · SWE-bench Verified 41.6 · BFCL-V4 65.1 · HF 트렌딩 1위(2026-09) · Apache-2.0":
+      "SparkLLM (XHToken) on-device agent model (1.7B sister) - hybrid attention (36 layers: 9 full + 27 sliding-window, SW 512; shown KV = 36 layers x 1024 conservative bound, actual ~18 GiB at 1M context) · head_dim 256 · GQA 16Q/4KV · 1,048,576 native context · 200+ languages · custom architecture Spark2_5ForCausalLM (auto_map, trust_remote_code) · SWE-bench Verified 41.6 · BFCL-V4 65.1 · HF trending #1 (2026-09) · Apache-2.0",
+    "Spark2_5ForCausalLM — vLLM 0.28.0 네이티브 미등록(upstream 커스텀 코드 미통합) → --trust-remote-code(커스텀 모델링 코드 번들) · 모델 카드 공식 레시피: vllm/vllm-openai:latest --trust-remote-code --enable-prefix-caching + 번들 chat_template.jinja · Ascend NPU는 XHToken Spark 플러그인(pip) 전용 경로":
+      "Spark2_5ForCausalLM - not registered natively in vLLM 0.28.0 (no upstream custom-code integration) -> --trust-remote-code (bundled custom modeling code) · model card official recipe: vllm/vllm-openai:latest --trust-remote-code --enable-prefix-caching + bundled chat_template.jinja · Ascend NPU via the XHToken Spark plugin (pip) path",
+    "v0.5.19에 spark2_5.py 등록(hybrid SWA config fix PR #37335 2026-09-02 머지) · 모델 카드 공식 레시피는 nightly 이미지 lmsysorg/sglang:nightly-dev-cu13-20260827 + --tool-call-parser spark25 --reasoning-parser qwen3 · Ascend NPU는 quay.io/ascend/sglang 계열":
+      "spark2_5.py registered in v0.5.19 (hybrid SWA config fix PR #37335 merged 2026-09-02) · the model card's official recipe uses the nightly image lmsysorg/sglang:nightly-dev-cu13-20260827 + --tool-call-parser spark25 --reasoning-parser qwen3 · Ascend NPU on the quay.io/ascend/sglang family",
+    "Spark2_5ForCausalLM — 엔진 레지스트리 미등록, 지원 확인/실측 필요":
+      "Spark2_5ForCausalLM - not registered in the engine registry; support needs verification/measurement",
   };
 
   let lang = "ko";

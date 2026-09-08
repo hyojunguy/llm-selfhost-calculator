@@ -46,10 +46,13 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // only the smaller sibling has an SGLang/TRT-LLM PR).
 // Budget grows as legitimately novel architectures are added — bump it (and name the model here)
 // rather than mis-tier a model as native/transformers just to stay under the old count.
+// 6th entry: Spark-X2.5-4B (Spark2_5ForCausalLM custom modeling code; zero native
+// spark2_5 hits in the vllm repo -> served via --trust-remote-code per the model card;
+// SGLang v0.5.19 has spark2_5.py natively).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 5);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 6);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
