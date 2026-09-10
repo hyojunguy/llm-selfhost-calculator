@@ -1,7 +1,7 @@
 {
   "_note": "vLLM 서빙 준비도 판정 근거. native_architectures = vLLM이 전용 커널로 네이티브 지원하는 HF config.json architectures[] 문자열의 대표 목록(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 미지원은 아님). transformers 백엔드가 이제 네이티브 속도에 도달해, 네이티브 목록에 없어도 표준 아키텍처면 --model-impl transformers로 near-native 구동 가능. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 vLLM 릴리스마다 갱신한다(vllm_version 핀). 출처: vLLM supported_models 문서 + HF native-speed-vllm-transformers-backend 블로그(2026-07).",
-  "_updated": "2026-08-31",
-  "vllm_version": "0.28.0",
+  "_updated": "2026-09-10",
+  "vllm_version": "0.29.0",
   "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
   "native_architectures": [
     "LlamaForCausalLM",
@@ -61,6 +61,18 @@
   ],
   "versions": [
     {
+          "version": "0.29",
+          "latest_patch": "0.29.0",
+          "released": "2026-09",
+          "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
+          "highlights": [
+                {"ko": "Model Runner V2가 모든 모델의 기본 러너로 전환 — CUDA graph 메모리 프로파일링으로 KV 캐시 자동 사이즈 정하기, 배치 샤딩 샘플링으로 스텝당 logits 메모리 1/TP 절감, shutdown/sleep 시 메모리 정상 해방. 일부 ROCm 모델만 MRV1 잔존", "en": "Model Runner V2 is now the default runner for all models — CUDA-graph memory profiling for KV-cache auto-sizing, batch-sharded sampling cuts per-step logits memory by 1/TP, memory released correctly on shutdown/sleep. Only a few ROCm models remain on MRV1"},
+                {"ko": "신규 모델: Qwen3.8-Flash-Next(BF16/FP8/NVFP4 + MTP) · GraniteSWA/GraniteMoeSWA(SWA 어텐션, 기존 Granite 구현으로) · NemotronH_Omni_Reasoning_V3(MTP) · Kimi K3 NVFP4 체크포인트. Hy4-preview(Tencent 770B/49B Gated-DSA MoE)는 이미 등재", "en": "New models: Qwen3.8-Flash-Next (BF16/FP8/NVFP4 + MTP) · GraniteSWA / GraniteMoeSWA (SWA attention, via the existing Granite implementation) · NemotronH_Omni_Reasoning_V3 (MTP) · Kimi K3 NVFP4 checkpoints. Hy4-preview (Tencent 770B/49B Gated-DSA MoE) already listed"},
+                {"ko": "신규 양자화 백엔드: b12x FP4 MoE(SM120/SM121 블랙웰 컨슈머) · FlashInfer TRT-LLM MXFP8 linear · AutoRound block-wise FP8 · Humming MoE(MXFP4 가중치 + block-FP8 액티베이션). 브레이킹: 10개 구 아키텍처 제거(MPT·Chameleon·GritLM 등) · PyAV 비디오 디코더 제거(OpenCV/Torchcodec 사용) · FlashInfer all-reduce 기본 활성화 · Anthropic Messages API용 /v1/messages/render 엔드포인트 신설 · 큐 어드미션 --max-num-queued-reqs/--max-num-queued-tokens", "en": "New quant backends: b12x FP4 MoE (SM120/SM121 Blackwell consumer), FlashInfer TRT-LLM MXFP8 linear, AutoRound block-wise FP8, Humming MoE (MXFP4 weights + block-FP8 activations). Breaking: 10 deprecated architectures removed (MPT, Chameleon, GritLM, ...), PyAV video decoder removed (use OpenCV/Torchcodec), FlashInfer all-reduce on by default, new /v1/messages/render endpoint for the Anthropic Messages API, queue admission via --max-num-queued-reqs/--max-num-queued-tokens"}
+          ],
+          "notable_flags": ["--max-num-queued-reqs", "--max-num-queued-tokens", "--linear-backend", "--moe-backend"]
+    },
+    {
           "version": "0.28",
           "latest_patch": "0.28.0",
           "released": "2026-08",
@@ -83,18 +95,6 @@
                 {"ko": "신규 모델: Qwen3.5 text-only dense/MoE(+EVS 비디오 토큰 프루닝), K-EXAONE-2.0-750B-A37B, VaultGemma(Transformers 백엔드) · DeepSeek-V4 시퀀스 병렬화 등 다수 커널 최적화", "en": "New models: Qwen3.5 text-only dense/MoE (+EVS video token pruning), K-EXAONE-2.0-750B-A37B, VaultGemma (Transformers backend) · multiple DeepSeek-V4 kernel/perf optimizations incl. sequence parallelism"}
           ],
           "notable_flags": ["--tool-call-parser", "--reasoning-parser", "--enable-auto-tool-choice", "--quantization nvfp4_per_token", "--kv-cache-dtype fp8"]
-    },
-    {
-      "version": "0.26",
-      "latest_patch": "0.26.0",
-      "released": "2026-07",
-      "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
-      "highlights": [
-        {"ko": "Inkling(텍스트·이미지·오디오 통합 추론 MoE) Day-0 네이티브 지원 — LoRA·MTP=1·CUDA 그래프·Hopper FA4 어텐션·NVFP4 체크포인트", "en": "Day-0 native support for Inkling (unified text/image/audio reasoning MoE) — LoRA, MTP=1, CUDA graph, Hopper FA4 attention, NVFP4 checkpoints"},
-        {"ko": "KV-cache 그룹별 개별 어텐션 백엔드 선택 + sliding-window를 명시적 백엔드 capability로 분리, KV-cache 레이아웃 리팩터(K/V를 content dim으로 pack)", "en": "Per-KV-cache-group attention backend selection + sliding-window as an explicit backend capability; KV-cache layout refactor (pack K/V into the content dim)"},
-        {"ko": "MoE 양자화 확장: nvfp4_per_token 온라인 양자화, compressed-tensors W2-7A4/8 지원, FP4 MoE Marlin repacking 피크 메모리 제한", "en": "Expanded MoE quantization: nvfp4_per_token online quant, compressed-tensors W2-7A4/8 support, bounded peak memory for FP4 MoE Marlin repacking"}
-      ],
-      "notable_flags": ["--tool-call-parser", "--reasoning-parser", "--enable-auto-tool-choice", "--quantization nvfp4_per_token", "--kv-cache-dtype fp8"]
     }
   ],
   "tool_calling": {
