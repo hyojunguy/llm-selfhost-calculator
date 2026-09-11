@@ -32,6 +32,7 @@
     "DeepseekV2ForCausalLM": {"tier": "native", "caveats": ["MLA 압축 KV 경로"]},
     "DeepseekV3ForCausalLM": {"tier": "native", "caveats": ["FP8/NVFP4로 강하게 최적화(Hopper/Blackwell) — TensorRT-LLM 대표 경로"]},
     "DeepseekV4ForCausalLM": {"tier": "native", "min_ver": "1.2.0", "caveats": ["DeepSeek V4 — 압축 KV/희소 인덱서, 최신 TensorRT-LLM 필요"]},
+    "DeepseekV41ForCausalLM": {"tier": "unsupported", "caveats": ["DeepSeek V4 계열(V4-Pro/Flash)은 지원(1.2.0+)이나 V4.1 아키텍처(CSA2/mHC/Engram/DSpark)는 미문서화 — NVIDIA/TensorRT-LLM 레포에 언급 0건(2026-09-11 gh 검색 확인)"]},
     "GlmForCausalLM": {"tier": "native"},
     "Glm4ForCausalLM": {"tier": "native"},
     "Glm4MoeForCausalLM": {"tier": "partial", "min_ver": "1.2.0", "caveats": ["GLM MoE — 최신 TensorRT-LLM 빌드 필요, DSA 희소 어텐션 경로 실측 권장"]},

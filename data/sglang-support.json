@@ -41,6 +41,7 @@
     "DeepseekV2ForCausalLM": {"tier": "native", "caveats": ["MLA 압축 KV + DP-attention — SGLang 대표 최적화 경로"]},
     "DeepseekV3ForCausalLM": {"tier": "native", "caveats": ["MLA + DP-attention 최적화 — SGLang 강점"]},
     "DeepseekV4ForCausalLM": {"tier": "native", "min_ver": "0.5.12", "caveats": ["DeepSeek V4 — 압축 KV/희소 인덱서 경로 · 텐서/전문가/컨텍스트 병렬 + 분리서빙 포함 풀스택은 v0.5.12부터"]},
+    "DeepseekV41ForCausalLM": {"tier": "native", "caveats": ["DeepSeek V4.1 — Day-0 지원(lmsys 2026-09-10 발표). CSA2 2단계 희소 어텐션 + Engram 196B 룩업 테이블 + mHC + DSpark. Engram 테이블을 GPU가 아닌 호스트 메모리에 둘 때 SGLANG_ENABLE_DSV41_ENGRAM_HOST_TABLE=1(KV 용량 +36% 실측). 0.5.19(09-05 릴리스)는 모델 출시(09-10) 이전이라 main/nightly 빌드 필요"]},
     "GlmForCausalLM": {"tier": "native"},
     "Glm4ForCausalLM": {"tier": "native"},
     "Glm4MoeForCausalLM": {"tier": "native", "caveats": ["GLM MoE — DSA 희소 어텐션 경로는 최신 빌드 권장"]},
