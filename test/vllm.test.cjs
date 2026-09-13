@@ -49,10 +49,14 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // 6th entry: Spark-X2.5-4B (Spark2_5ForCausalLM custom modeling code; zero native
 // spark2_5 hits in the vllm repo -> served via --trust-remote-code per the model card;
 // SGLang v0.5.19 has spark2_5.py natively).
+// 7th entry: K2-Horizon-375B-A23B (K2HorizonForCausalLM; vLLM main has the registry +
+// k2_horizon tool/reasoning parsers with unit tests, but the pinned v0.29.0 does not —
+// the model card's official recipe serves via --trust-remote-code; SGLang requires the
+// PR #37654 source build, validated on 8xH200 in the official cookbook).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 6);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 7);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
