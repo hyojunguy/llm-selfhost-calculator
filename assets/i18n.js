@@ -679,6 +679,19 @@
 
   // Korean-source -> English for strings that live in the data files (translated at render).
   const DATA = {
+    // --- data/models.json: atria-dawn-preview ---
+    "Shanghai AI Lab 에이전트 특화 모델(Discovery·Creation·Delivery·Cybersecurity 4축) — GLM-5.2 베이스 모델(753.3B, GLM-5.3과 동일 베이스 가중치 · README 744B은 공식 표기, 실측 bf16 가중치 753.33B) · MoE(routed 256 중 top-8 + 공유 1, 첫 3층 dense), active 39B / dense 12B · MLA(kv_lora 512 + rope 64) + DSA IndexShare 스파스 어텐션(인덱서 32×128, 4층 공유, index_topk 2048 — 표시 KV = 78층 × 1600 보수적 상한, 실제는 DSA top-2048 스파스 선택으로 훨씬 작음) · MTP 1층 스펙추레이티브 디코딩 · config max_position 1M / 카드 표준 256K · 텍스트 전용(en/zh) · BF16 ~1.40 TiB(353 샤드) + 별도 FP8 레포(internlm/Atria-Dawn-Preview-FP8) · arXiv 2609.15818 · MIT":
+      "Shanghai AI Lab agentic model (Discovery / Creation / Delivery / Cybersecurity) — built on the GLM-5.2 base (753.3B, identical base weights to GLM-5.3; the README's 744B is the official figure, measured bf16 weights are 753.33B) · MoE (top-8 of 256 routed + 1 shared, first 3 layers dense), 39B active / 12B dense · MLA (kv_lora 512 + rope 64) + DSA IndexShare sparse attention (indexer 32x128 shared every 4 layers, index_topk 2048 — shown KV = 78 layers x 1600 conservative upper bound; actual KV is much smaller due to DSA top-2048 sparse selection) · MTP 1-layer speculative decoding · config max_position 1M / card standard 256K · text-only (en/zh) · BF16 ~1.40 TiB (353 shards) + separate FP8 repo (internlm/Atria-Dawn-Preview-FP8) · arXiv 2609.15818 · MIT"
+
+    "GlmMoeDsaForCausalLM — GLM-5.2/5.3과 동일 아키텍처(Atria는 GLM-5.2 베이스 파인튜인, vLLM 0.23.0+) · 레시피는 GLM-5.2 공식 카드 기준: --speculative-config.method mtp --speculative-config.num_speculative_tokens 5 --kv-cache-dtype fp8_e4m3 --tool-call-parser glm47 --reasoning-parser glm45":
+      "GlmMoeDsaForCausalLM — same architecture as GLM-5.2/5.3 (Atria is a fine-tune of the GLM-5.2 base, vLLM 0.23.0+) · recipe per the GLM-5.2 official card: --speculative-config.method mtp --speculative-config.num_speculative_tokens 5 --kv-cache-dtype fp8_e4m3 --tool-call-parser glm47 --reasoning-parser glm45"
+
+    "BF16 네이티브 ~1.40 TiB(353 샤드, 멀티노드 필요) + 별도 FP8 레포(internlm/Atria-Dawn-Preview-FP8) · FP8은 8xH200/B200 TP8 표준 · 카드 표준 256K 컨텍스트(config max 1M — 256K 초과 서빙은 별도 검증 필요)":
+      "BF16 native ~1.40 TiB (353 shards, multi-node required) + separate FP8 repo (internlm/Atria-Dawn-Preview-FP8) · FP8 on 8xH200/B200 TP8 is standard · card standard 256K context (config max 1M — serving beyond 256K needs separate verification)"
+
+    "GlmMoeDsaForCausalLM — 엔진 레지스트리 미등록, 지원 확인/실측 필요":
+      "GlmMoeDsaForCausalLM — not registered in the engine registry, support verification/measurement needed"
+
     "IFM K2-Horizon 계열 플래그십 — sparse MoE(192 routed + 1 shared, 토큰당 8 활성) · 375B 공식/config 도출 379B, active 23B · 네이티브 512K 컨텍스트 · GQA 48:8(kv_dim 1024) · 61층(0-2층 dense) · head_dim 128(rope 64) · BF16 · Apache-2.0 · fully open(중간 체크포인트 + 학습 데이터/리세피 + 코드 공개 예정) · 6개 패밀리(0.9B/3.7B/7B/32B dense + MoVA-36B-A4B value-attention + 375B-A23B) · 공식 권장: reasoning_effort=high, temperature 1.0, top_p 0.95":
       "IFM K2-Horizon family flagship - sparse MoE (192 routed + 1 shared, 8 active per token) · 375B official / 379B config-derived, 23B active · native 512K context · GQA 48:8 (kv_dim 1024) · 61 layers (layers 0-2 dense) · head_dim 128 (rope 64) · BF16 · Apache-2.0 · fully open (intermediate checkpoints + training data/recipe + code to be released) · family of six (0.9B/3.7B/7B/32B dense + MoVA-36B-A4B value-attention + 375B-A23B) · official recommendation: reasoning_effort=high, temperature 1.0, top_p 0.95",
     "K2HorizonForCausalLM — vLLM main에 등록(registry + k2_horizon tool/reasoning 파서, 단위테스트)이나 pinned 0.29.0에 미포함 → 공식 레시피는 --trust-remote-code(auto_map 커스텀 모델링 번들) · --tensor-parallel-size 8 --enable-expert-parallel --dtype bfloat16":
