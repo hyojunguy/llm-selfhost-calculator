@@ -53,10 +53,13 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // k2_horizon tool/reasoning parsers with unit tests, but the pinned v0.29.0 does not —
 // the model card's official recipe serves via --trust-remote-code; SGLang requires the
 // PR #37654 source build, validated on 8xH200 in the official cookbook).
+// 8th entry: K2-Horizon-MoVA-36B-A4B (same K2HorizonForCausalLM arch as the 375B —
+// the sparse MoVA member of the family, released 2026-09-11; identical serving path:
+// --trust-remote-code per the official recipe, not in the pinned v0.29.0).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 7);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 8);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
