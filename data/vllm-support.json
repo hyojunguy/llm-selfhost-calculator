@@ -1,7 +1,7 @@
 {
   "_note": "vLLM 서빙 준비도 판정 근거. native_architectures = vLLM이 전용 커널로 네이티브 지원하는 HF config.json architectures[] 문자열의 대표 목록(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 미지원은 아님). transformers 백엔드가 이제 네이티브 속도에 도달해, 네이티브 목록에 없어도 표준 아키텍처면 --model-impl transformers로 near-native 구동 가능. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 vLLM 릴리스마다 갱신한다(vllm_version 핀). 출처: vLLM supported_models 문서 + HF native-speed-vllm-transformers-backend 블로그(2026-07).",
-  "_updated": "2026-09-13",
-  "vllm_version": "0.29.0",
+  "_updated": "2026-09-23",
+  "vllm_version": "0.30.0",
   "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
   "native_architectures": [
     "LlamaForCausalLM",
@@ -58,9 +58,22 @@
     "InklingForConditionalGeneration",
     "KimiK3ForConditionalGeneration",
     "BailingMoeV3ForCausalLM",
-    "MuseGlimmerForConditionalGeneration"
+    "MuseGlimmerForConditionalGeneration",
+    "K2HorizonForCausalLM"
   ],
   "versions": [
+    {
+          "version": "0.30",
+          "latest_patch": "0.30.0",
+          "released": "2026-09",
+          "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
+          "highlights": [
+                {"ko": "신규 모델: K2-Horizon(K2HorizonForCausalLM)이 pinned 0.30.0부터 네이티브 등록(vLLM 공식 supported_models 문서 등재, PP 지원/LoRA 미지원, --trust-remote-code 더 이상 불요) · DeepSeek-V4.1-Flash(전체 KV를 MXFP8로 저장, FlashMLA V4.1 SM100 레코드) · GLM-5.3-Flash(EPLB, 전용 docker 이미지 권장) · Cohere Compass · Bailing V3 VL · Nanbeige4.2(Transformers 백엔드) · DeepSeek-V4 CPU 백엔드(AVX512/AMX sparse MLA)", "en": "New models: K2-Horizon (K2HorizonForCausalLM) is now natively registered as of pinned 0.30.0 (listed in the official supported_models docs, PP supported / LoRA not, --trust-remote-code no longer required) · DeepSeek-V4.1-Flash (whole KV stored in MXFP8, FlashMLA V4.1 record on SM100) · GLM-5.3-Flash (EPLB, dedicated docker image recommended) · Cohere Compass · Bailing V3 VL · Nanbeige4.2 via the Transformers backend · a DeepSeek-V4 CPU backend (AVX512/AMX sparse MLA)"},
+                {"ko": "Fast Start: GPU당 상주 가중치 캐시 데몬이 양자화·TP 샤딩된 가중치를 GPU 메모리에 유지해 엔진 재시작 시 CUDA IPC로 매핑(--load-format ipc_cache) — 디스크 재로드 생략, FP4 체크포인트·멀티노드 TP까지 확장 · HiSparse: sparse-MLA 디코드에서 KV 페이지를 GPU 압박 시 pinned host 메모리로 오프로드하고 요청별 GPU hot buffer로 top-k miss 서빙(HiSparseConnector, Prometheus 카운터)", "en": "Fast Start: a persistent per-GPU weight-cache daemon holds post-quantized, TP-sharded weights in GPU memory so restarting engines map them over CUDA IPC (--load-format ipc_cache) instead of reloading from disk — now covering FP4 checkpoints and multi-node TP · HiSparse: a host-resident tier for sparse-MLA decode that spills KV pages to pinned host memory under GPU pressure and serves top-k misses from a per-request GPU hot buffer (HiSparseConnector, Prometheus counters)"},
+                {"ko": "Model Runner V2: eager 모드·FULL CUDA graph 양쪽에서 dual-batch overlap, 파이프라인 병렬 하에서 MTP/EAGLE3/DFlash/DSpark 스펙추레이티브 디코딩, 그래프 캡처 중 gc 동결로 H200 기준 캡처 12초→2초·엔진 초기화 28.9초→8.2초 단축 · 브레이킹: scale-out 엔드포인트가 --enable-scale-out 옵트인으로 전환(VLLM_ENABLE_SCALE_OUT_ENDPOINTS 환경변수 대체) · GPTQ g_idx 액티베이션 순서 제거 · python -m vllm.entrypoints.grpc_server가 vllm serve --grpc로 대체(폐기 예정) · YaRN이 Transformers와 정렬되어 벤더 YaRN 별칭이 더 이상 max_model_len을 재조정하지 않음", "en": "Model Runner V2: dual-batch overlap in both eager mode and with FULL CUDA graphs, MTP/EAGLE3/DFlash/DSpark speculative decoding under pipeline parallelism, gc frozen during graph capture cutting capture from 12s to 2s and engine init from 28.9s to 8.2s on H200 · Breaking: scale-out endpoints are now opt-in via --enable-scale-out (replacing the VLLM_ENABLE_SCALE_OUT_ENDPOINTS env var) · GPTQ activation ordering (g_idx) removed · python -m vllm.entrypoints.grpc_server deprecated in favor of vllm serve --grpc · YaRN aligned with Transformers so vendor YaRN aliases no longer re-scale max_model_len"}
+          ],
+          "notable_flags": ["--enable-scale-out", "--load-format ipc_cache", "--engram-config", "--tool-call-parser k2_horizon"]
+    },
     {
           "version": "0.29",
           "latest_patch": "0.29.0",
@@ -84,25 +97,13 @@
                 {"ko": "Tiered KV 캐시 오프로딩에 디스크 오프로딩 지원 + Mamba 계열 prefix caching 기본 활성화 · DeepSeek V4 sparse MLA end-to-end(plain decode/MTP/DSpark) · online MXFP4 양자화 · 브레이킹: bitsandbytes가 out-of-tree 플러그인으로, calculate_kv_scales·override_attention_dtype 제거, Transformers 5.15.0", "en": "Tiered KV-cache offloading gains disk offloading; prefix caching on by default for Mamba models · DeepSeek V4 sparse MLA end-to-end (plain decode, MTP, DSpark) · online MXFP4 quantization · Breaking: bitsandbytes moves to an out-of-tree plugin, calculate_kv_scales/override_attention_dtype removed, Transformers bumped to 5.15.0"}
           ],
           "notable_flags": ["--tool-call-parser", "--reasoning-parser", "--enable-auto-tool-choice", "--quantization mxfp4", "--kv-cache-dtype fp8"]
-    },
-    {
-          "version": "0.27",
-          "latest_patch": "0.27.1",
-          "released": "2026-08",
-          "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
-          "highlights": [
-                {"ko": "Kimi K3 Day-0 네이티브 지원(KimiK3ForConditionalGeneration) — Python·Rust 프론트엔드, DeepGEMM, compressed-tensors 양자화 체크포인트, --tool-call-parser kimi_k3 --reasoning-parser kimi_k3", "en": "Day-0 native Kimi K3 support (KimiK3ForConditionalGeneration) — Python & Rust frontends, DeepGEMM, compressed-tensors quantized checkpoints, --tool-call-parser kimi_k3 --reasoning-parser kimi_k3"},
-                {"ko": "PyTorch 2.13.0(+torchvision 0.28/Triton 3.7.1) 업그레이드 — 브레이킹 환경 변경, XPU·CPU도 동반 승급. FlashAttention 4가 SM100에서 FP8 KV 캐시+headdim-256까지 확장(JIT 워밍업으로 첫 요청 컴파일 지연 제거)", "en": "PyTorch 2.13.0 (+torchvision 0.28, Triton 3.7.1) upgrade — breaking environment change, XPU/CPU also bumped. FlashAttention 4 now covers FP8 KV cache + headdim-256 on SM100 (JIT warmup removes first-request compile stalls)"},
-                {"ko": "신규 모델: Qwen3.5 text-only dense/MoE(+EVS 비디오 토큰 프루닝), K-EXAONE-2.0-750B-A37B, VaultGemma(Transformers 백엔드) · DeepSeek-V4 시퀀스 병렬화 등 다수 커널 최적화", "en": "New models: Qwen3.5 text-only dense/MoE (+EVS video token pruning), K-EXAONE-2.0-750B-A37B, VaultGemma (Transformers backend) · multiple DeepSeek-V4 kernel/perf optimizations incl. sequence parallelism"}
-          ],
-          "notable_flags": ["--tool-call-parser", "--reasoning-parser", "--enable-auto-tool-choice", "--quantization nvfp4_per_token", "--kv-cache-dtype fp8"]
     }
   ],
   "tool_calling": {
     "_note": "vLLM 툴 콜링은 --enable-auto-tool-choice + --tool-call-parser <parser>가 필요하고, thinking/reasoning 모델은 --reasoning-parser <parser>를 함께 줍니다. 일부 모델은 tool용 chat_template를 별도로 지정해야 합니다. parser 이름은 vLLM 릴리스마다 추가/변경됩니다 — 최신 문서 확인.",
     "_default": {"tool_parser": null, "reasoning_parser": null, "note": {"ko": "이 아키텍처의 네이티브 툴 파서는 미확인입니다 — 모델 카드의 chat_template와 vLLM 문서에서 --tool-call-parser 값을 확인하세요(대개 hermes 또는 pythonic).", "en": "No confirmed native tool parser for this architecture — check the model card's chat_template and the vLLM docs for the --tool-call-parser value (often hermes or pythonic)."}},
     "AXK2ForCausalLM": {"tool_parser": "hermes", "reasoning_parser": "deepseek_v3", "note": {"ko": "A.X K2 모델 카드 명시(vLLM 섹션) — --tool-call-parser hermes --reasoning-parser deepseek_v3. deepseek_v3은 요청별 enable_thinking(chat_template_kwargs)를 읽어 Think/Non-Think 모드를 호출마다 전환. upstream 미등재(SKt-AI/vllm 포크 · --model-impl transformers 경로)라 파싱은 서빙 계층에서 동작.", "en": "A.X K2 model card explicit (vLLM section) — --tool-call-parser hermes --reasoning-parser deepseek_v3. deepseek_v3 reads per-request enable_thinking (chat_template_kwargs) so Think/Non-Think mode switches per call. Upstream not yet registered (SKT-AI/vllm fork / --model-impl transformers path); parsing happens at the serving layer regardless."}},
-    "K2HorizonForCausalLM": {"tool_parser": "k2_horizon", "reasoning_parser": "k2_horizon", "note": {"ko": "IFM K2-Horizon 공식 레시피 — --enable-auto-tool-choice --tool-call-parser k2_horizon --reasoning-parser k2_horizon. 파서는 vLLM main에 등록(단위테스트 있음)·pinned 0.29.0 미포함 — k2_horizon이 포함된 빌드가 필요하고, 그 전엔 --trust-remote-code 경로.", "en": "IFM K2-Horizon official recipe — --enable-auto-tool-choice --tool-call-parser k2_horizon --reasoning-parser k2_horizon. Parsers registered in vLLM main (unit tests) but not in the pinned 0.29.0 — a build shipping k2_horizon is required; until then use the --trust-remote-code path."}},
+    "K2HorizonForCausalLM": {"tool_parser": "k2_horizon", "reasoning_parser": "k2_horizon", "note": {"ko": "IFM K2-Horizon 공식 레시피 — --enable-auto-tool-choice --tool-call-parser k2_horizon --reasoning-parser k2_horizon. pinned 0.30.0부터 vllm/model_executor/models/k2_horizon.py 네이티브 등록(vLLM 공식 supported_models 문서 등재, PP 지원·LoRA 미지원) — --trust-remote-code 불요.", "en": "IFM K2-Horizon official recipe — --enable-auto-tool-choice --tool-call-parser k2_horizon --reasoning-parser k2_horizon. Natively registered as of pinned 0.30.0 (vllm/model_executor/models/k2_horizon.py, listed in the official supported_models docs, PP supported / LoRA not) — --trust-remote-code no longer required."}},
     "HYV4ForCausalLM": {"tool_parser": "hy_v4", "reasoning_parser": "hy_v4", "note": {"ko": "Tencent Hy4 Preview vLLM 공식 레시피(모델 카드, vllm/vllm-openai:hy4-preview 이미지) — --enable-auto-tool-choice --tool-call-parser hy_v4 --reasoning-parser hy_v4.", "en": "Tencent Hy4 Preview vLLM official recipe (model card, vllm/vllm-openai:hy4-preview image) — --enable-auto-tool-choice --tool-call-parser hy_v4 --reasoning-parser hy_v4."}},
     "SolarOpen2ForCausalLM": {"tool_parser": "solar_open2", "reasoning_parser": null, "note": {"ko": "모델 카드 명시 — --tool-call-parser solar_open2 --enable-auto-tool-choice.", "en": "Confirmed on the model card — --tool-call-parser solar_open2 --enable-auto-tool-choice."}},
     "InklingForConditionalGeneration": {"tool_parser": "inkling", "reasoning_parser": "inkling", "note": {"ko": "가변 reasoning-effort(thinking) 모델 — --tool-call-parser inkling --reasoning-parser inkling. Day-0 vLLM 공식 지원(BF16·NVFP4 체크포인트 둘 다).", "en": "Variable reasoning-effort (thinking) model — --tool-call-parser inkling --reasoning-parser inkling. Official vLLM Day-0 support (both BF16 and NVFP4 checkpoints)."}},
