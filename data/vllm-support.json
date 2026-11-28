@@ -1,7 +1,7 @@
 {
-  "_note": "vLLM 서빙 준비도 판정 근거. native_architectures = vLLM이 전용 커널로 네이티브 지원하는 HF config.json architectures[] 문자열의 대표 목록(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 미지원은 아님). transformers 백엔드가 이제 네이티브 속도에 도달해, 네이티브 목록에 없어도 표준 아키텍처면 --model-impl transformers로 near-native 구동 가능. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 vLLM 릴리스마다 갱신한다(vllm_version 핀). 출처: vLLM supported_models 문서 + HF native-speed-vllm-transformers-backend 블로그(2026-07).",
-  "_updated": "2026-09-23",
-  "vllm_version": "0.30.0",
+  "_note": "vLLM 서빙 준비도 판정 근거. native_architectures = vLLM이 전용 커널로 네이티브 지원하는 HF config.json architectures[] 문자열의 대표 목록(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 미지원은 아님). transformers 백엔드가 이제 네이티브 속도에 도달해, 네이티브 목록에 없어도 표준 아키텍처면 --model-impl transformers로 near-native 구동 가능. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 vLLM 릴리스마다 갱신한다(vllm_version 핀). 출처: vLLM supported_models 문서 + HF native-speed-vllm-transformers-backend 블로그(2026-07), 릴리스 노트(2026-11).",
+  "_updated": "2026-11-28",
+  "vllm_version": "0.34.0",
   "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
   "native_architectures": [
     "LlamaForCausalLM",
@@ -59,9 +59,22 @@
     "KimiK3ForConditionalGeneration",
     "BailingMoeV3ForCausalLM",
     "MuseGlimmerForConditionalGeneration",
-    "K2HorizonForCausalLM"
+    "K2HorizonForCausalLM",
+    "MiMoV2ForCausalLM"
   ],
   "versions": [
+    {
+          "version": "0.34",
+          "latest_patch": "0.34.0",
+          "released": "2026-11",
+          "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
+          "highlights": [
+                {"ko": "신규 모델: Mistral Large 4(1T/52B active, FP8+NVFP4, sparse MLA + DSA 인덱서) · MiniMax-M3.1-Flash(Blackwell NVFP4 + ROCm 커널, DSpark draft) · Ripple-65B Preview(ripple 툴/리조닝 파서) · ZAYA1(zaya 파서) · LFM3/LFM3-VL/LFM3-Audio · Nemotron-3.5-Transcribe(30B-A4B 음성, /v1/audio/transcriptions) · Unlimited-OCR-2(DASH sparse attention) · Canary-1B-v2 · Ming3-ASR · Granite 4.2용 신규 granite_toolcall_parser", "en": "New models: Mistral Large 4 (1T/52B active, FP8+NVFP4, sparse MLA + DSA indexer) · MiniMax-M3.1-Flash (Blackwell NVFP4 + ROCm kernels, DSpark draft) · Ripple-65B Preview (ripple tool/reasoning parsers) · ZAYA1 (zaya parser) · LFM3/LFM3-VL/LFM3-Audio · Nemotron-3.5-Transcribe (30B-A4B speech, /v1/audio/transcriptions) · Unlimited-OCR-2 (DASH sparse attention) · Canary-1B-v2 · Ming3-ASR · new granite_toolcall_parser for Granite 4.2"},
+                {"ko": "Extensible KV 캐시가 기본 활성화 — CUDA 그래프 캡처·워밍업 후 실제 여유 메모리 기준으로 KV를 크기 지정(추정치 아님, MiniMax-M3 H200: 433k→672k 토큰)해 대부분 모델에서 캐시·처리량 증가 — 보통은 gpu_memory_utilization을 제거할 것(기본 1.0, 옵트아웃 --no-enable-extensible-kv-cache · 대가: 고평행성 TPOT +6~18% 가능) · 기본 --block-size 64(기존 16) · 브레이킹: Model Runner V1 제거(MRV2가 유일한 GPU 러너) · ROCm 10.0만(7.2 아티팩트 제거) · huggingface_hub>=2.0.0 · Marlin W4A8 제거(--quantization humming 전환) · Keye-VL 제거", "en": "Extensible KV cache on by default — the KV cache is sized from memory actually free after CUDA-graph capture and warmup, not an estimate (MiniMax-M3 on H200: 433k→672k tokens), so most models get a bigger cache — in most cases remove gpu_memory_utilization now (defaults to 1.0; opt out with --no-enable-extensible-kv-cache · trade-off: TPOT can rise +6-18% at high concurrency) · default --block-size 64 (was 16) · breaking: Model Runner V1 removed (MRV2 is the only GPU runner) · ROCm 10.0 only (7.2 artifacts dropped) · huggingface_hub>=2.0.0 · Marlin W4A8 removed (switch to --quantization humming) · Keye-VL removed"},
+                {"ko": "스펙추레이티브 디코딩: suffix decoding이 GPU speculator로 MRV2에서 동작(Arctic Inference 불요) + declarative config·register_speculative_method 플러그인으로 커스텀 speculator · CRIU+cuda-checkpoint 기반 checkpoint/restore(/checkpoint/prepare|status|restore, Python·Rust 프론트엔드) + 고장 허용 DP+EP scale-down(죽은 랭크 제거·전문가 재분배, 재시작 불요) · MoRI EPv2(--all2all-backend mori, ROCm) · 신규 양자화: --quantization lut_b_moe(~3.14-bit MoE 전문가, MXFP8 액티베이션, Rubin 네이티브) · 참고: 0.33은 CUDA 12.9 제거(13.0 전용)+PyTorch 2.14, 0.32는 체크포인트 response_template을 읽는 범용 hf 파서 + /v1/systemone 엔드포인트 도입", "en": "Speculative decoding: suffix decoding runs on MRV2 with a GPU speculator (Arctic Inference no longer needed) + custom speculators via declarative configs and the register_speculative_method plugin · CRIU + cuda-checkpoint-based checkpoint/restore (/checkpoint/prepare|status|restore, Python and Rust frontends) and fault-tolerant DP+EP scale-down (dead ranks removed, experts redistributed, no restart) · MoRI EPv2 (--all2all-backend mori, ROCm) · new --quantization lut_b_moe (~3.14-bit MoE experts, MXFP8 activations, native on Rubin) · note: 0.33 dropped CUDA 12.9 (13.0 only) and moved to PyTorch 2.14; 0.32 introduced the generic hf parser (reads the checkpoint's response_template) and the /v1/systemone endpoint"}
+          ],
+          "notable_flags": ["--no-enable-extensible-kv-cache", "--block-size", "--tool-call-parser granite_toolcall_parser", "--reasoning-parser granite_thinking_parser", "--all2all-backend mori", "--quantization lut_b_moe"]
+    },
     {
           "version": "0.30",
           "latest_patch": "0.30.0",
@@ -85,18 +98,6 @@
                 {"ko": "신규 양자화 백엔드: b12x FP4 MoE(SM120/SM121 블랙웰 컨슈머) · FlashInfer TRT-LLM MXFP8 linear · AutoRound block-wise FP8 · Humming MoE(MXFP4 가중치 + block-FP8 액티베이션). 브레이킹: 10개 구 아키텍처 제거(MPT·Chameleon·GritLM 등) · PyAV 비디오 디코더 제거(OpenCV/Torchcodec 사용) · FlashInfer all-reduce 기본 활성화 · Anthropic Messages API용 /v1/messages/render 엔드포인트 신설 · 큐 어드미션 --max-num-queued-reqs/--max-num-queued-tokens", "en": "New quant backends: b12x FP4 MoE (SM120/SM121 Blackwell consumer), FlashInfer TRT-LLM MXFP8 linear, AutoRound block-wise FP8, Humming MoE (MXFP4 weights + block-FP8 activations). Breaking: 10 deprecated architectures removed (MPT, Chameleon, GritLM, ...), PyAV video decoder removed (use OpenCV/Torchcodec), FlashInfer all-reduce on by default, new /v1/messages/render endpoint for the Anthropic Messages API, queue admission via --max-num-queued-reqs/--max-num-queued-tokens"}
           ],
           "notable_flags": ["--max-num-queued-reqs", "--max-num-queued-tokens", "--linear-backend", "--moe-backend"]
-    },
-    {
-          "version": "0.28",
-          "latest_patch": "0.28.0",
-          "released": "2026-08",
-          "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
-          "highlights": [
-                {"ko": "신규 모델: Muse Glimmer(MuseGlimmerForCausalLM/ConditionalGeneration, DFlash 스펙추레이티브 디코딩, --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer) · Ling 3.0 Flash(BailingMoeV3ForCausalLM) upstream 네이티브 등록 — BF16 + MTP + --tool-call-parser ling3 --reasoning-parser ling3, FP8 변형·하이브리드 MXFP4 라우티드 전문가", "en": "New models: Muse Glimmer (MuseGlimmerForCausalLM/ConditionalGeneration, DFlash speculative decoding, --tool-call-parser muse_glimmer --reasoning-parser muse_glimmer) · Ling 3.0 Flash (BailingMoeV3ForCausalLM) upstreamed to native — BF16 + MTP + --tool-call-parser ling3 --reasoning-parser ling3, FP8 variant and hybrid MXFP4 routed experts"},
-                {"ko": "Kimi K3 풀스택 최적화: Decode Context Parallel(DCP), fused FlashKDA decode/prefill 커널, 선택적 shared-expert 샤딩(GPU당 ~17 GiB 절약), 적응형 스펙추레이티브 토큰 예산(DSpark TTFT ~60% 개선)", "en": "Kimi K3 performance push: Decode Context Parallel (DCP), fused FlashKDA decode/prefill kernels, optional shared-expert sharding (~17 GiB saved per GPU), adaptive speculative token budget (~60% better DSpark TTFT)"},
-                {"ko": "Tiered KV 캐시 오프로딩에 디스크 오프로딩 지원 + Mamba 계열 prefix caching 기본 활성화 · DeepSeek V4 sparse MLA end-to-end(plain decode/MTP/DSpark) · online MXFP4 양자화 · 브레이킹: bitsandbytes가 out-of-tree 플러그인으로, calculate_kv_scales·override_attention_dtype 제거, Transformers 5.15.0", "en": "Tiered KV-cache offloading gains disk offloading; prefix caching on by default for Mamba models · DeepSeek V4 sparse MLA end-to-end (plain decode, MTP, DSpark) · online MXFP4 quantization · Breaking: bitsandbytes moves to an out-of-tree plugin, calculate_kv_scales/override_attention_dtype removed, Transformers bumped to 5.15.0"}
-          ],
-          "notable_flags": ["--tool-call-parser", "--reasoning-parser", "--enable-auto-tool-choice", "--quantization mxfp4", "--kv-cache-dtype fp8"]
     }
   ],
   "tool_calling": {
@@ -137,7 +138,8 @@
     "GptOssForCausalLM": {"tool_parser": "openai", "reasoning_parser": "gpt_oss", "note": {"ko": "gpt-oss는 Harmony 포맷 — --tool-call-parser openai · --reasoning-parser gpt_oss(추론 레벨 노출).", "en": "gpt-oss uses the Harmony format — --tool-call-parser openai · --reasoning-parser gpt_oss (exposes reasoning level)."}},
     "MiniMaxText01ForCausalLM": {"tool_parser": "minimax", "reasoning_parser": null},
     "MiniMaxM2ForCausalLM": {"tool_parser": "minimax", "reasoning_parser": "minimax_m2", "note": {"ko": "MiniMax M2 — 툴 minimax · reasoning minimax_m2(interleaved thinking).", "en": "MiniMax M2 — tool minimax · reasoning minimax_m2 (interleaved thinking)."}},
-    "GraniteForCausalLM": {"tool_parser": "granite", "reasoning_parser": "granite"},
+    "GraniteForCausalLM": {"tool_parser": "granite_toolcall_parser", "reasoning_parser": "granite_thinking_parser", "note": {"ko": "Granite 4.2 — vLLM 0.34.0에서 신규 granite_toolcall_parser 등록(공식 tool-calling 문서가 Granite 4.2 모델에 --tool-call-parser granite_toolcall_parser 권장, HF chat template 그대로 사용, 병렬 function call 지원) · reasoning은 granite_thinking_parser(공식 reasoning 문서: Granite 4.2 → granite_thinking_parser, 기본적으로 활성화). 구 granite 파서는 Granite 3.x용.", "en": "Granite 4.2 — vLLM 0.34.0 added granite_toolcall_parser (official tool-calling docs recommend --tool-call-parser granite_toolcall_parser for Granite 4.2 models, HF chat template as-is, parallel function calls supported) · reasoning via granite_thinking_parser (official reasoning docs: Granite 4.2 → granite_thinking_parser, enabled by default). The old granite parser is for Granite 3.x."}},
+    "MiMoV2ForCausalLM": {"tool_parser": "mimo", "reasoning_parser": "mimo", "note": {"ko": "MiMo-V2.6 — vLLM 공식 tool-calling 문서에 XiaomiMiMo/MiMo-V2.6-Pro-RL 명시: --tool-call-parser mimo --reasoning-parser mimo(소스 레지스트리: mimo_tool_parser + mimo_engine_reasoning_parser). MiMoV2ForCausalLM은 0.30.0부터 네이티브 등록 — --trust-remote-code 불요.", "en": "MiMo-V2.6 — the official vLLM tool-calling docs list XiaomiMiMo/MiMo-V2.6-Pro-RL: --tool-call-parser mimo --reasoning-parser mimo (source registry: mimo_tool_parser + mimo_engine_reasoning_parser). MiMoV2ForCausalLM has been natively registered since 0.30.0 — no --trust-remote-code needed."}},
     "GraniteMoeForCausalLM": {"tool_parser": "granite", "reasoning_parser": "granite"},
     "GraniteMoeHybridForCausalLM": {"tool_parser": "granite", "reasoning_parser": "granite"},
     "NemotronForCausalLM": {"tool_parser": "hermes", "reasoning_parser": null, "note": {"ko": "Nemotron은 전용 파서가 없어 hermes 템플릿으로 시도 — 실측 권장.", "en": "Nemotron has no dedicated parser; try the hermes template — testing recommended."}},
