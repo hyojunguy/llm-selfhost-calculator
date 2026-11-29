@@ -40,12 +40,16 @@ async function loadConfig() {
 // total param count (billions) from the safetensors index total_size, if available.
 async function totalParamsB() {
   if (configPath) return null;  // offline mode: caller supplies via _review
+  // Quantized checkpoints cannot be turned into a param count from index bytes: the
+  // on-disk bytes mix dtypes (e.g. MXFP8 with ignored_layers keeps attention/FFN/experts
+  // in bf16), so bytes/2 and bytes/1 are both wrong. Route to _review (model card) instead.
+  const q = cfg.quantization_config || t.quantization_config;
+  if (q && (q.quant_method || q.quant_algo)) return null;
   try {
     const idx = await getJson(`https://huggingface.co/${hf}/resolve/main/model.safetensors.index.json`);
     const bytes = idx.metadata && idx.metadata.total_size;
     if (!bytes) return null;
     // FP8 checkpoints store ~1 byte/param; assume bf16/fp16 (2 bytes) otherwise.
-    const q = cfg.quantization_config || t.quantization_config;
     const fp8 = q && /^fp8/i.test(String(q.quant_method || q.quant_algo || ""));
     return +(bytes / (fp8 ? 1 : 2) / 1e9).toFixed(2);
   } catch { return null; }

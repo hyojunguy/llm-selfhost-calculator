@@ -56,10 +56,14 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // 8th entry: K2-Horizon-MoVA-36B-A4B (same K2HorizonForCausalLM arch as the 375B —
 // the sparse MoVA member of the family, released 2026-09-11; identical serving path:
 // --trust-remote-code per the official recipe, not in the pinned v0.29.0).
+// 9th entry: Raon-1-mini (Raon1MiniForCausalLM; custom modeling code with auto_map —
+// not in the vLLM 0.34.0 (pinned) or main registry; the official KRAFTON vLLM fork
+// github.com/krafton-ai/vllm (raon branch) provides the raon_1 tool/reasoning parsers
+// + DFlash2 spec, so the pinned upstream is served via that fork, not native).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 8);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 9);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
