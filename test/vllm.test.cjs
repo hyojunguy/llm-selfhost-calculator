@@ -60,10 +60,14 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // not in the vLLM 0.34.0 (pinned) or main registry; the official KRAFTON vLLM fork
 // github.com/krafton-ai/vllm (raon branch) provides the raon_1 tool/reasoning parsers
 // + DFlash2 spec, so the pinned upstream is served via that fork, not native).
+// 10th entry: MemT-1.0-Pro (MemTNemotronHForCausalLM; custom modeling code with auto_map —
+// memory-native fine-tune of Nemotron-3-Ultra-550B-A55B with the MemT memory block; not in
+// the vLLM 0.34.0 (pinned) registry; the model card ships a Transformers-only recipe with
+// trust_remote_code + mamba-ssm 2.3.2.post1 / causal-conv1d 1.6.2.post1, no vLLM recipe).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 9);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 10);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
