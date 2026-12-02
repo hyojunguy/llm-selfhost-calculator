@@ -1,9 +1,9 @@
 {
   "_note": "SGLang 서빙 준비도 판정 근거. arch_support = 모델의 HF config.json architectures[] 대표 문자열 → SGLang 지원 등급 매핑(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 완전 미지원은 아님). SGLang은 vLLM과 달리 python 모델 파일 레지스트리(sglang/srt/models) 기반이라, 레지스트리에 있으면 native. DeepSeek/MLA + DP-attention은 SGLang의 대표 강점 경로. 하이브리드 Mamba-2(NemotronH/GraniteMoeHybrid)와 신규 MoE는 vLLM보다 뒤늦게 들어와 partial로 본다. hardware = SGLang은 NVIDIA(CUDA)·AMD(ROCm)에서 돌고 Apple/NPU는 미지원. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 SGLang 릴리스마다 갱신한다(version 핀). 출처: SGLang supported_models 문서 + 릴리스 노트(2026-07). 모든 등급은 계획용 근사 — 실측 벤치 권장.",
-  "_updated": "2026-11-28",
-  "version": "0.5.23",
-  "docs": "https://docs.sglang.ai/supported_models.html",
-  "image": "lmsysorg/sglang:v0.5.23",
+  "_updated": "2026-12-02",
+  "version": "1.0.0",
+  "docs": "https://docs.sglang.io/docs/supported-models",
+  "image": "lmsysorg/sglang:v1.0.0",
   "default_port": 30000,
   "hardware": {
     "supported_kinds": ["gpu", "amd"],
@@ -21,6 +21,14 @@
     "Qwen4ExpForConditionalGeneration": {"tier": "native", "min_ver": "0.5.20", "caveats": ["Qwen3.8-Flash-Next(Qwen4Exp) — SGLang v0.5.20 릴리스 등재(qwen4_exp.py 모델 레지스트리, 공식 릴리스 노트 New models 표 PR #37500)"]},
     "BailingMoeV3ForCausalLM": {"tier": "native", "min_ver": "0.5.19", "caveats": ["Ling-3.0(배이촨 BailingMoeV3) — bailing_moe_v3.py가 SGLang 모델 레지스트리에 존재(v0.5.19 트리 확인) · ling3 tool/reasoning 파서"]},
     "BailingMoeV3VLForConditionalGeneration": {"tier": "native", "min_ver": "0.5.21", "caveats": ["Ling-3.2-air (BailingMoeV3VL 멀티모달) — bailing_mm_v3.py가 SGLang 모델 레지스트리에 존재(v0.5.21 트리 확인, v0.5.23(pinned) 포함) · day-0 이미지 lmsysorg/sglang:dev-Ling-3.0-flash-VL(NEXTN MTP + Hopper decode 최적화) · 256K 컨텍스트 4×141GB급 GPU tp4 / 80GB급 tp8 · ling3 tool/reasoning 파서"]},
+    "Ernie5_5_MoeForCausalLM": {"tier": "native", "min_ver": "1.0.0", "caveats": ["Baidu ERNIE 5.5 Flash(280B 총/14B 활성 MoE) — v1.0.0 네이티브(ernie55.py + DSpark draft ernie55_dspark.py + NEXTN ernie55_nextn.py, 공식 supported-models 문서 등재): 37 HCA + 6 full-context MLA/DSA 하이브리드, mHC, 512-expert top-10 latent MoE + 공유 expert · ernie55 tool/reasoning 파서 · 어텐션 TP는 8 출력 그룹으로 나뉘어야 함 · Base 체크포인트(FP8/BF16)는 completions 엔드포인트로 서빙"]},
+    "Xing4_0ForCausalLM": {"tier": "native", "min_ver": "1.0.0", "caveats": ["XingChen-AGI Xing 4.0(29B-A4B) — v1.0.0 네이티브(xing4_0.py, 공식 supported-models 문서 등재): MLA + MoE + mHC 잔류 스트림(DeepSeek-V2 블럭 위에 hc_pre/hc_post 퓨즈드 커널) · xing4_0 tool/reasoning 파서"]},
+    "FlintForCausalLM": {"tier": "native", "min_ver": "1.0.0", "caveats": ["Flint — v1.0.0 네이티브(flint.py): Qwen3MoE 블럭 기반 슬라이딩어텐션 MoE · flint tool/reasoning 파서(Glm47Moe 디텍터) · 공식 문서 표 아직 미등재"]},
+    "Lfm3ForCausalLM": {"tier": "native", "min_ver": "1.0.0", "caveats": ["Liquid LFM3(텍스트) — v1.0.0 네이티브(lfm3.py): full GQA(partial-RoPE) + sliding GQA + gated short-conv(conv-state 캐시, CuTe DSL causal-conv1d) 하이브리드, 어텐션 출력 헤드별 시그모이드 게이트 · 멀티모달 변형 Lfm3Vl/Lfm3Audio/Lfm3OmniForConditionalGeneration(lfm3_vl/lfm3_audio/lfm3_omni.py)"]},
+    "Lfm3VlForConditionalGeneration": {"tier": "native", "min_ver": "1.0.0", "caveats": ["LFM3-VL — v1.0.0 네이티브(lfm3_vl.py): LFM3 하이브리드 어텐션/conv 텍스트 경로 + 비전 인코더 멀티모달"]},
+    "Lfm3AudioForConditionalGeneration": {"tier": "native", "min_ver": "1.0.0", "caveats": ["LFM3-Audio — v1.0.0 네이티브(lfm3_audio.py): LFM3 하이브리드 경로 + 오디오 인코더"]},
+    "Lfm3OmniForConditionalGeneration": {"tier": "native", "min_ver": "1.0.0", "caveats": ["LFM3-Omni — v1.0.0 네이티브(lfm3_omni.py): LFM3 텍스트 + 비전 + 오디오 옴니 경로"]},
+    "UnlimitedOCRV2ForCausalLM": {"tier": "native", "min_ver": "1.0.0", "caveats": ["Baidu Unlimited-OCR v2 — v1.0.0 네이티브(unlimited_ocr_v2.py): v1 비전 스택 + DASH 언어 타워(블록-희소 어텐션, entmax 라우팅, page2d RoPE)"]},
     "GlmMoeDsaForCausalLM": {"tier": "native", "min_ver": "0.5.13.post1", "caveats": ["glm_moe_dsa(GLM-5.2/5.3) — DSA 백엔드 자동 선택(flashmla_sparse prefill / fa3 decode / sgl-kernel topk), KV dtype 자동(Blackwell fp8_e4m3 → TensorRT-LLM DSA 백엔드 / Hopper bf16) · v0.5.13.post1+(GLM-5.2 공식 카드) · 공식 쿡북: GLM-5.2 / GLM-5.3"]},
     "Qwen3_5ForConditionalGeneration": {"tier": "native", "min_ver": "0.5.13", "caveats": ["하이브리드 GDN(Gated DeltaNet) — SGLang v0.5.13+ FlashInfer GDN/CuTeDSL 커널로 지원, 상대적으로 신규 경로라 최신 빌드 권장(--mamba-radix-cache-strategy v2 NVIDIA 권장)"]},
     "Qwen3_5MoeForConditionalGeneration": {"tier": "native", "min_ver": "0.5.13", "caveats": ["SGLang v0.5.13+ 네이티브(qwen3_5.py EntryClass) — Qwen3.5 계열 하이브리드 GDN 멀티모달 MoE, dense와 동일 경로라 최신 빌드 권장"]},
@@ -69,6 +77,18 @@
   },
   "versions": [
     {
+      "version": "1.0",
+      "latest_patch": "1.0.0",
+      "released": "2026-12",
+      "docs": "https://docs.sglang.io/docs/supported-models",
+      "highlights": [
+        {"ko": "신규 네이티브 모델: ERNIE 5.5 Flash(Baidu 280B-A14B MoE — 37 HCA + 6 full-context MLA/DSA 레이어, mHC, 512-expert top-10 latent MoE; DSpark draft + NEXTN, ernie55 파서, official docs 등재)·Xing 4.0(XingChen-AGI 29B-A4B, MLA+MoE+mHC, xing4_0 파서, docs 등재)·Flint(Qwen3MoE 기반 슬라이딩어텐션 MoE, flint 파서)·LFM3 계열(텍스트/VL/오디오/Omni — full GQA partial-RoPE + sliding GQA + gated short-conv 하이브리드)·Unlimited-OCR v2·Nemotron3 embedding v1.0.0", "en": "New native models: ERNIE 5.5 Flash (Baidu 280B-A14B MoE — 37 HCA + 6 full-context MLA/DSA layers, mHC, 512-expert top-10 latent MoE; DSpark draft + NEXTN, ernie55 parsers, listed in official docs), Xing 4.0 (XingChen-AGI 29B-A4B, MLA+MoE+mHC, xing4_0 parsers, listed in docs), Flint (Qwen3MoE-based sliding-attention MoE, flint parsers), the LFM3 family (text/VL/audio/omni — hybrid of full-GQA partial-RoPE + sliding GQA + gated short-conv), Unlimited-OCR v2 and Nemotron3 embedding, all in v1.0.0"},
+        {"ko": "브레이킹: --tool-call-parser qwen25→qwen(Qwen25Detector 동일), glm45→glm(Glm4MoeDetector 동일) — 레거시 별칭 제거; --reasoning-parser glm45는 유효 · Granite 전용 granite_toolcall_parser 추가 · opt-in Rust 서버(SGLANG_RUST_SERVER=1 — Python api-server+Tokenizer/Detokenizer를 스케줄러 프로세스 내 Rust 스레드로 대체, msgspec/orjson) · Inkling2 dense-path/all-reduce 커널 v1.0.0", "en": "Breaking: --tool-call-parser qwen25→qwen (same Qwen25Detector) and glm45→glm (same Glm4MoeDetector) — legacy aliases removed; --reasoning-parser glm45 stays valid · dedicated granite_toolcall_parser added · opt-in Rust server (SGLANG_RUST_SERVER=1 replaces the Python api-server + tokenizer/detokenizer stack with Rust threads inside the scheduler process, msgspec/orjson) · Inkling2 dense-path/all-reduce kernels, in v1.0.0"},
+        {"ko": "플랫폼 확장: Apple Silicon 공식 지원(Metal/MLX 백엔드 — srt_mps extra + SGLANG_USE_MLX=1, macOS 14+/PyTorch 2.13.x/MLX 0.32+; 표준 docker 이미지는 아님) · Ascend NPU(CANN 9.2 docker 이미지)·Intel GPU/CPU·Google TPU(SGLang-TorchTPU)·Moore Threads 공식 플랫폼 문서 · SGLang Diffusion(이미지/영상/오디오/액션)이 sglang 패키지에 내장 · Python 3.11+ 필수(v0.5.22부터) v1.0.0", "en": "Platform expansion: first-party Apple Silicon support (Metal/MLX backend — srt_mps extra + SGLANG_USE_MLX=1, macOS 14+/PyTorch 2.13.x/MLX 0.32+; not via the standard docker image) · official platform docs for Ascend NPU (CANN 9.2 docker images), Intel GPU/CPU, Google TPU (SGLang-TorchTPU) and Moore Threads · SGLang Diffusion (image/video/audio/action) built into the sglang package · Python 3.11+ required (since v0.5.22), in v1.0.0"}
+      ],
+      "notable_flags": ["--tool-call-parser qwen", "--tool-call-parser glm", "--tool-call-parser ernie55", "--tool-call-parser granite_toolcall_parser", "SGLANG_RUST_SERVER=1", "SGLANG_USE_MLX=1"]
+    },
+    {
       "version": "0.5",
       "latest_patch": "0.5.23",
       "released": "2026-07",
@@ -97,18 +117,6 @@
         {"ko": "AWQ/GPTQ Marlin · 스펙 디코딩(EAGLE) 지원", "en": "AWQ/GPTQ Marlin · speculative decoding (EAGLE)"}
       ],
       "notable_flags": ["--tool-call-parser qwen25", "--grammar-backend xgrammar", "--speculative-algorithm EAGLE"]
-    },
-    {
-      "version": "0.3",
-      "latest_patch": "0.3.6",
-      "released": "2025-09",
-      "docs": "https://docs.sglang.ai/supported_models.html",
-      "highlights": [
-        {"ko": "오버랩 스케줄러 기본 활성화로 처리량 1.1배 · 어텐션/MLA 데이터 병렬화로 디코딩 처리량 1.5배", "en": "Overlap scheduler enabled by default for 1.1x throughput · data parallelism across attention/MLA for 1.5x decoding throughput"},
-        {"ko": "xgrammar 백엔드 구조화 출력(JSON/문법 제약 디코딩) 도입", "en": "xgrammar backend for grammar-guided structured output (JSON/constrained decoding) introduced"},
-        {"ko": "캐시 인지 로드밸런싱으로 캐시 히트율 4배 · Prometheus 메트릭 · torch 2.5.1 네이티브 텐서 병렬", "en": "Cache-aware load balancing for 4x cache hit rate · Prometheus metrics · torch 2.5.1 native tensor parallelism"}
-      ],
-      "notable_flags": ["--enable-overlap-schedule", "--grammar-backend xgrammar", "--enable-dp-attention"]
     }
   ],
   "tool_calling": {
@@ -134,24 +142,27 @@
     "Llama4ForConditionalGeneration": {"tool_parser": "llama3", "reasoning_parser": null},
     "MistralForCausalLM": {"tool_parser": "mistral", "reasoning_parser": null},
     "MixtralForCausalLM": {"tool_parser": "mistral", "reasoning_parser": null},
-    "Qwen2ForCausalLM": {"tool_parser": "qwen25", "reasoning_parser": null},
-    "Qwen2MoeForCausalLM": {"tool_parser": "qwen25", "reasoning_parser": null},
-    "Qwen3ForCausalLM": {"tool_parser": "qwen25", "reasoning_parser": "qwen3", "note": {"ko": "Qwen3 — 툴 qwen25 파서 재사용 · thinking은 --reasoning-parser qwen3.", "en": "Qwen3 — reuses the qwen25 tool parser · thinking uses --reasoning-parser qwen3."}},
-    "Qwen3MoeForCausalLM": {"tool_parser": "qwen25", "reasoning_parser": "qwen3", "note": {"ko": "코더 변형은 --tool-call-parser qwen3_coder.", "en": "Coder variants use --tool-call-parser qwen3_coder."}},
-    "Qwen2VLForConditionalGeneration": {"tool_parser": "qwen25", "reasoning_parser": null},
-    "Qwen3VLForConditionalGeneration": {"tool_parser": "qwen25", "reasoning_parser": "qwen3"},
+    "Qwen2ForCausalLM": {"tool_parser": "qwen", "reasoning_parser": null},
+    "Qwen2MoeForCausalLM": {"tool_parser": "qwen", "reasoning_parser": null},
+    "Qwen3ForCausalLM": {"tool_parser": "qwen", "reasoning_parser": "qwen3", "note": {"ko": "Qwen3 — 툴은 Qwen25 디텍터 재사용: --tool-call-parser qwen25는 v1.0.0에서 qwen으로 통합(동일 Qwen25Detector) · thinking은 --reasoning-parser qwen3.", "en": "Qwen3 — tool reuses the Qwen25 detector: --tool-call-parser qwen25 was folded into qwen in v1.0.0 (same Qwen25Detector) · thinking uses --reasoning-parser qwen3."}},
+    "Qwen3MoeForCausalLM": {"tool_parser": "qwen", "reasoning_parser": "qwen3", "note": {"ko": "코더 변형은 --tool-call-parser qwen3_coder. (qwen25는 v1.0.0에서 qwen으로 통합)", "en": "Coder variants use --tool-call-parser qwen3_coder. (qwen25 was folded into qwen in v1.0.0)"}},
+    "Qwen2VLForConditionalGeneration": {"tool_parser": "qwen", "reasoning_parser": null},
+    "Qwen3VLForConditionalGeneration": {"tool_parser": "qwen", "reasoning_parser": "qwen3"},
     "DeepseekV2ForCausalLM": {"tool_parser": "deepseekv3", "reasoning_parser": "deepseek-r1"},
     "DeepseekV3ForCausalLM": {"tool_parser": "deepseekv3", "reasoning_parser": "deepseek-r1", "note": {"ko": "DeepSeek — 툴 deepseekv3 · reasoning deepseek-r1(SGLang 표기, 하이픈).", "en": "DeepSeek — tool deepseekv3 · reasoning deepseek-r1 (SGLang spelling, hyphen)."}},
     "DeepseekV4ForCausalLM": {"tool_parser": "deepseekv3", "reasoning_parser": "deepseek-r1"},
-    "Glm4MoeForCausalLM": {"tool_parser": "glm45", "reasoning_parser": "glm45", "note": {"ko": "GLM MoE — --tool-call-parser glm45 · --reasoning-parser glm45.", "en": "GLM MoE — --tool-call-parser glm45 · --reasoning-parser glm45."}},
-    "GlmForCausalLM": {"tool_parser": "glm45", "reasoning_parser": "glm45"},
-    "Glm4ForCausalLM": {"tool_parser": "glm45", "reasoning_parser": "glm45"},
+    "Glm4MoeForCausalLM": {"tool_parser": "glm", "reasoning_parser": "glm45", "note": {"ko": "GLM MoE — --tool-call-parser glm(Glm4MoeDetector; glm45 별칭은 v1.0.0에서 제거) · --reasoning-parser glm45(유효 유지).", "en": "GLM MoE — --tool-call-parser glm (Glm4MoeDetector; the glm45 alias was removed in v1.0.0) · --reasoning-parser glm45 (still valid)."}},
+    "GlmForCausalLM": {"tool_parser": "glm", "reasoning_parser": "glm45"},
+    "Glm4ForCausalLM": {"tool_parser": "glm", "reasoning_parser": "glm45"},
     "GptOssForCausalLM": {"tool_parser": "gpt-oss", "reasoning_parser": "gpt-oss", "note": {"ko": "gpt-oss(Harmony) — --tool-call-parser gpt-oss · --reasoning-parser gpt-oss.", "en": "gpt-oss (Harmony) — --tool-call-parser gpt-oss · --reasoning-parser gpt-oss."}},
     "MiniMaxText01ForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null, "note": {"ko": "MiniMax는 SGLang 전용 파서 미확인 — pythonic/커스텀 템플릿, 실측 권장.", "en": "MiniMax has no confirmed SGLang parser — pythonic / custom template, testing recommended."}},
     "MiniMaxM2ForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null, "note": {"ko": "MiniMax M2 — SGLang 파서 미확인, 실측 권장.", "en": "MiniMax M2 — no confirmed SGLang parser, testing recommended."}},
     "NemotronHForCausalLM": {"tool_parser": "llama3", "reasoning_parser": null, "note": {"ko": "Nemotron H — llama3 템플릿 시도, 실측 권장.", "en": "Nemotron H — try the llama3 template, testing recommended."}},
     "GraniteMoeHybridForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null, "note": {"ko": "Granite 하이브리드 — SGLang 전용 파서 미확인, pythonic/커스텀.", "en": "Granite hybrid — no confirmed SGLang parser, pythonic / custom."}},
-    "GraniteForCausalLM": {"tool_parser": "qwen3_coder", "reasoning_parser": null, "note": {"ko": "Granite 4.2(dense) — SGLang tool-calling 문서 + IBM 모델 카드 명시 --tool-call-parser qwen3_coder(auto도 qwen3_coder로 해석) · --reasoning-parser auto는 카드에서 확인, 등록 파서명 미확인.", "en": "Granite 4.2 (dense) — SGLang tool-calling docs + IBM model card specify --tool-call-parser qwen3_coder (auto resolves to qwen3_coder) · --reasoning-parser auto is confirmed in the card; registered reasoning parser name unconfirmed."}},
+    "GraniteForCausalLM": {"tool_parser": "granite_toolcall_parser", "reasoning_parser": null, "note": {"ko": "Granite 4.2(dense) — SGLang v1.0.0에 전용 --tool-call-parser granite_toolcall_parser(GraniteToolCallDetector) 추가 · 이전에는 IBM 카드가 qwen3_coder를 명시(계속 사용 가능) · --reasoning-parser auto는 카드에서 확인, 등록 파서명 미확인.", "en": "Granite 4.2 (dense) — SGLang v1.0.0 adds the dedicated --tool-call-parser granite_toolcall_parser (GraniteToolCallDetector) · the IBM card previously specified qwen3_coder (still usable) · --reasoning-parser auto is confirmed in the card; registered reasoning parser name unconfirmed."}},
+    "Ernie5_5_MoeForCausalLM": {"tool_parser": "ernie55", "reasoning_parser": "ernie55", "note": {"ko": "ERNIE 5.5 Flash — SGLang v1.0.0 파서 레지스트리 확인(ToolCallParserEnum \"ernie55\" Ernie5_5Detector, reasoning \"ernie55\") · --tool-call-parser ernie55 --reasoning-parser ernie55.", "en": "ERNIE 5.5 Flash — confirmed in the SGLang v1.0.0 parser registry (ToolCallParserEnum \"ernie55\" Ernie5_5Detector, reasoning \"ernie55\") · --tool-call-parser ernie55 --reasoning-parser ernie55."}},
+    "Xing4_0ForCausalLM": {"tool_parser": "xing4_0", "reasoning_parser": "xing4_0", "note": {"ko": "Xing 4.0 — SGLang v1.0.0 파서 레지스트리 확인(ToolCallParserEnum \"xing4_0\" Xing4_0Detector, reasoning \"xing4_0\") · --tool-call-parser xing4_0 --reasoning-parser xing4_0.", "en": "Xing 4.0 — confirmed in the SGLang v1.0.0 parser registry (ToolCallParserEnum \"xing4_0\" Xing4_0Detector, reasoning \"xing4_0\") · --tool-call-parser xing4_0 --reasoning-parser xing4_0."}},
+    "FlintForCausalLM": {"tool_parser": "flint", "reasoning_parser": "flint", "note": {"ko": "Flint — SGLang v1.0.0 파서 레지스트리 확인(ToolCallParserEnum \"flint\" Glm47MoeDetector, reasoning \"flint\") · --tool-call-parser flint --reasoning-parser flint.", "en": "Flint — confirmed in the SGLang v1.0.0 parser registry (ToolCallParserEnum \"flint\" Glm47MoeDetector, reasoning \"flint\") · --tool-call-parser flint --reasoning-parser flint."}},
     "Gemma3ForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null, "note": {"ko": "Gemma는 네이티브 파서 없음 — pythonic/커스텀 chat_template.", "en": "Gemma has no native parser — pythonic / custom chat_template."}},
     "Gemma4ForCausalLM": {"tool_parser": "pythonic", "reasoning_parser": null},
     "Gemma4ForConditionalGeneration": {"tool_parser": "pythonic", "reasoning_parser": null}
