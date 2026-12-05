@@ -107,12 +107,33 @@ for (const arch of usedArch) {
 
 // N1/N2 — network liveness (optional)
 if (doNetwork) {
-  const head = async (url) => { try { const r = await fetch(url, { method: "GET", headers: { "user-agent": "llm-calc-health" } }); return r.status; } catch { return 0; } };
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  // 408/429 = rate limit — TRANSIENT, not "repo is gone". HF throttles bursts of
+  // anonymous requests, so: pace the calls (250ms) and retry with backoff
+  // (honouring Retry-After). A 429 that survives retries is reported as a warn
+  // (re-run later), never as an "unreachable" error pointing at the data.
+  const head = async (url, tries = 3) => {
+    for (let i = 0; i < tries; i++) {
+      let r;
+      try { r = await fetch(url, { method: "GET", headers: { "user-agent": "llm-calc-health" } }); }
+      catch { return 0; }
+      if (r.status === 429 || r.status === 408) {
+        if (i === tries - 1) return r.status;
+        const ra = Number(r.headers.get("retry-after"));
+        await sleep((Number.isFinite(ra) && ra > 0 ? ra : 2 * (i + 1) * (i + 1)) * 1000);
+        continue;
+      }
+      return r.status;
+    }
+    return 0;
+  };
   for (const m of models) {
     if (!m.hf) continue;
     const st = await head(`https://huggingface.co/${m.hf}`);
-    // 401/403 = gated or unreleased (e.g. pre-release weights) — noted, not broken. 404/0/5xx = real problem.
+    await sleep(250); // pace requests so the batch does not trip HF's rate limiter
+    // 401/403 = gated or unreleased (e.g. pre-release weights) — noted, not broken. 408/429 = rate limited, transient. 404/0/5xx = real problem.
     if (st === 401 || st === 403) add("warn", "N1", `model "${m.id}": HF repo ${m.hf} gated/unreleased (HTTP ${st})`, "expected for pre-release/gated; verify it goes public as noted");
+    else if (st === 408 || st === 429) add("warn", "N1", `model "${m.id}": HF rate-limited during audit (HTTP ${st})`, "transient — re-run the network audit later to confirm");
     else if (st === 0 || st >= 404) add("error", "N1", `model "${m.id}": HF repo ${m.hf} unreachable (HTTP ${st})`, "fix the hf id or remove the model");
   }
   const links = new Set();
