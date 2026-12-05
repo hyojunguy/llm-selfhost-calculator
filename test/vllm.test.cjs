@@ -64,10 +64,15 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // memory-native fine-tune of Nemotron-3-Ultra-550B-A55B with the MemT memory block; not in
 // the vLLM 0.34.0 (pinned) registry; the model card ships a Transformers-only recipe with
 // trust_remote_code + mamba-ssm 2.3.2.post1 / causal-conv1d 1.6.2.post1, no vLLM recipe).
+// 11th entry: Qwen4-35B-A3B (Qwen4MoeForConditionalGeneration; first official Qwen4 open
+// release — not in the vLLM 0.34.0 (pinned) registry, which carries only Qwen4Exp*; the
+// arch alias (→ qwen4_exp module) is in vLLM main, so it lands in the next release. The
+// official recipe (recipes.vllm.ai, updated 2026-12-04) serves it via the dedicated
+// vllm/vllm-openai:qwen4 image + --trust-remote-code + the new qwen4 tool/reasoning parsers).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 10);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 11);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
