@@ -73,10 +73,14 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // a flow-matching / non-autoregressive "language flow" model; custom modeling code with
 // auto_map, not in the vLLM 0.34.0 (pinned) registry; the model card ships a Transformers-only
 // recipe with trust_remote_code, no vLLM recipe; CC BY-NC 4.0 research artifact).
+// 13th entry: Amazon Ergo (ErgoForCausalLM; Amazon FMR's 1.1T open-weights frontier MoE,
+// released 2026-12-01 — not in the vLLM 0.34.0 (pinned) release, support is on vLLM nightly;
+// the official recipe (recipes.vllm.ai) serves it via the dedicated multi-arch image
+// vllm/vllm-openai:amazon-fmr-ergo with the ergo tool/reasoning parsers + DSpark draft).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 12);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 13);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
