@@ -112,11 +112,18 @@ if (doNetwork) {
   // anonymous requests, so: pace the calls (250ms) and retry with backoff
   // (honouring Retry-After). A 429 that survives retries is reported as a warn
   // (re-run later), never as an "unreachable" error pointing at the data.
-  const head = async (url, tries = 3) => {
+  // A per-request AbortController timeout keeps the audit bounded: without it, undici's
+  // default (~300s) headers timeout lets a single slow/hanging endpoint stall the whole
+  // run past the launchd window. A timeout on the FINAL try is transient (408) — a genuinely
+  // deleted repo returns 404, not a hang, so this never masks a real "dead" finding.
+  const head = async (url, tries = 3, timeoutMs = 15000) => {
     for (let i = 0; i < tries; i++) {
       let r;
-      try { r = await fetch(url, { method: "GET", headers: { "user-agent": "llm-calc-health" } }); }
-      catch { return 0; }
+      const ac = new AbortController();
+      const to = setTimeout(() => ac.abort(), timeoutMs);
+      try { r = await fetch(url, { method: "GET", headers: { "user-agent": "llm-calc-health" }, signal: ac.signal }); }
+      catch { clearTimeout(to); if (i === tries - 1) return 408; await sleep(2 * (i + 1) * (i + 1) * 1000); continue; }
+      clearTimeout(to);
       if (r.status === 429 || r.status === 408) {
         if (i === tries - 1) return r.status;
         const ra = Number(r.headers.get("retry-after"));

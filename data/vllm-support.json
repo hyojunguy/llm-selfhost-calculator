@@ -1,7 +1,7 @@
 {
   "_note": "vLLM 서빙 준비도 판정 근거. native_architectures = vLLM이 전용 커널로 네이티브 지원하는 HF config.json architectures[] 문자열의 대표 목록(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 미지원은 아님). transformers 백엔드가 이제 네이티브 속도에 도달해, 네이티브 목록에 없어도 표준 아키텍처면 --model-impl transformers로 near-native 구동 가능. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 vLLM 릴리스마다 갱신한다(vllm_version 핀). 출처: vLLM supported_models 문서 + HF native-speed-vllm-transformers-backend 블로그(2026-07), 릴리스 노트(2026-11).",
-  "_updated": "2026-12-08",
-  "vllm_version": "0.34.0",
+  "_updated": "2026-12-09",
+  "vllm_version": "0.35.0",
   "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
   "native_architectures": [
     "LlamaForCausalLM",
@@ -61,9 +61,22 @@
     "BailingMoeV3VLForConditionalGeneration",
     "MuseGlimmerForConditionalGeneration",
     "K2HorizonForCausalLM",
-    "MiMoV2ForCausalLM"
+    "MiMoV2ForCausalLM",
+    "Inkling2LoopForConditionalGeneration"
   ],
   "versions": [
+    {
+          "version": "0.35",
+          "latest_patch": "0.35.0",
+          "released": "2026-12",
+          "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
+          "highlights": [
+                {"ko": "신규 모델: Kimi K3.1 Pro(Blackwell·AMD MI355X 전 구동, DCP/P-D, GQA DSpark draft) · Tencent HY4/HY4-Flash(멀티모달, DFly 스펙, ROCm MI355X) · Thinking Machines Inkling 2 Small(594B-A17B, 1M, DSpark)·Inkling 2 Mini(Inkling2LoopForConditionalGeneration, Blackwell/Hopper/Ada/Ampere/Rubin) · NVIDIA Nemotron Shortcut(text·MTP·VL, mixed-page-size KV)·Nemotron Labs Diffusion 3B/8B · Liquid AI LFM3-Omni · MiniCPM5-15B-A2.5B(XML tool-call 파싱) · Granite Docling(EAGLE-3/MTP) · ShieldGemma 2 네이티브 /classify · Base Labs mammoth-1/elephant-1 · DeepSeek-V4.1이 A100(SM80)·H100(SM90)에서 지원", "en": "New models: Kimi K3.1 Pro (fully servable on Blackwell + AMD MI355X, DCP/P-D disaggregation, GQA DSpark drafts) · Tencent HY4 / HY4-Flash (multimodal, DFly speculative decoding, ROCm MI355X) · Thinking Machines Inkling 2 Small (594B-A17B, 1M context, DSpark) and Inkling 2 Mini (Inkling2LoopForConditionalGeneration, across Blackwell/Hopper/Ada/Ampere/Rubin) · NVIDIA Nemotron Shortcut (text/MTP/VLM, mixed-page-size KV) and Nemotron Labs Diffusion 3B/8B · Liquid AI LFM3-Omni · MiniCPM5-15B-A2.5B (XML tool-call parsing) · Granite Docling (EAGLE-3/MTP) · ShieldGemma 2 native /classify · Base Labs mammoth-1 / elephant-1 · DeepSeek-V4.1 now on A100 (SM80) and H100 (SM90)"},
+                {"ko": "러너·플랫폼: Docker 전체 Python 3.14로 전환(3.12 제거) · CUDA 기본 빌드 13.2.1(FlashInfer 0.7.6.post1) · ROCm 10.1(AITER v0.1.30.post2, MORI v1.2.4) · KV/어텐션: GDS 파일시스템 KV 오프로딩, ROCm per-tensor FP8 KV 캐시(용량 +12.5%), mxfp4_mla NoPE KV(BF16 대비 3.76×), NVLink copy-engine PP 전송 + flashinfer_nvlink_one_sided all2all(Blackwell/Rubin) 기본 활성화, HiSparse가 GLM-5.3-Flash·HY4-Flash·QSA로 확장(장문 동시 요청 3.4-4.8×) · /health_generate 리디네스 엔드포인트 신설", "en": "Runtime/platform: all Docker images move to Python 3.14 (3.12 dropped) · default CUDA build 13.2.1 (FlashInfer 0.7.6.post1) · ROCm 10.1 (AITER v0.1.30.post2, MORI v1.2.4) · KV/attention: GPUDirect-Storage filesystem KV offloading, ROCm per-tensor FP8 KV cache (+12.5% capacity), mxfp4_mla NoPE KV (3.76x vs BF16), NVLink copy-engine PP transport + flashinfer_nvlink_one_sided all2all on by default (Blackwell/Rubin), HiSparse extended to GLM-5.3-Flash / HY4-Flash / QSA (3.4-4.8x more concurrent long requests) · new /health_generate readiness endpoint"},
+                {"ko": "툴/추론 파서: DeepSeek DSML·Kimi K3·MiniMax M3·Muse의 incremental 스트리밍 tool-argument, Mistral v11+ tool calls + mistral reasoning 파서, MiniCPM5 XML tool-call 파싱, GLM-4.7 단일패스 tool 파싱 수정(linear-time) · 신규 양자화: compressed-tensors MXFP6(mxfp6-pack-quantized), ModelOpt INT8_PB_WO(block INT8 weight-only) · 브레이킹: Mamba1 모델/커널 제거(MambaForCausalLM·FalconMamba·Jamba), DBRX·TeleChat2/3·TeleFLM·OpenPangu-VL·JinaEmbeddingsV5Model 제거, lm-format-enforcer structured-outputs 백엔드 제거, embedding/lm_head LoRA가 --lora-enable-vocab-modules 옵트인으로, phi4_mini_json·Jamba tool 파서 제거", "en": "Tool/reasoning parsers: incremental streaming tool-call arguments for DeepSeek DSML / Kimi K3 / MiniMax M3 / Muse, Mistral v11+ tool calls + a Mistral reasoning parser, MiniCPM5 XML tool-call parsing, GLM-4.7 single-pass tool parsing fixes (linear-time) · new quantization: compressed-tensors MXFP6 (mxfp6-pack-quantized), ModelOpt INT8_PB_WO (per-block INT8 weight-only) · breaking: Mamba1 models/kernels removed (MambaForCausalLM / FalconMamba / Jamba), DBRX / TeleChat2-3 / TeleFLM / OpenPangu-VL / JinaEmbeddingsV5Model removed, the lm-format-enforcer structured-outputs backend removed, embedding/lm_head LoRA now opt-in via --lora-enable-vocab-modules, phi4_mini_json and Jamba tool parsers removed"}
+          ],
+          "notable_flags": ["--async-scheduling-depth", "--lora-enable-vocab-modules", "--pp-sdma-handoff", "--max-expert-lora-rank", "--quantization mxfp6-pack-quantized", "/health_generate"]
+    },
     {
           "version": "0.34",
           "latest_patch": "0.34.0",
@@ -87,18 +100,6 @@
                 {"ko": "Model Runner V2: eager 모드·FULL CUDA graph 양쪽에서 dual-batch overlap, 파이프라인 병렬 하에서 MTP/EAGLE3/DFlash/DSpark 스펙추레이티브 디코딩, 그래프 캡처 중 gc 동결로 H200 기준 캡처 12초→2초·엔진 초기화 28.9초→8.2초 단축 · 브레이킹: scale-out 엔드포인트가 --enable-scale-out 옵트인으로 전환(VLLM_ENABLE_SCALE_OUT_ENDPOINTS 환경변수 대체) · GPTQ g_idx 액티베이션 순서 제거 · python -m vllm.entrypoints.grpc_server가 vllm serve --grpc로 대체(폐기 예정) · YaRN이 Transformers와 정렬되어 벤더 YaRN 별칭이 더 이상 max_model_len을 재조정하지 않음", "en": "Model Runner V2: dual-batch overlap in both eager mode and with FULL CUDA graphs, MTP/EAGLE3/DFlash/DSpark speculative decoding under pipeline parallelism, gc frozen during graph capture cutting capture from 12s to 2s and engine init from 28.9s to 8.2s on H200 · Breaking: scale-out endpoints are now opt-in via --enable-scale-out (replacing the VLLM_ENABLE_SCALE_OUT_ENDPOINTS env var) · GPTQ activation ordering (g_idx) removed · python -m vllm.entrypoints.grpc_server deprecated in favor of vllm serve --grpc · YaRN aligned with Transformers so vendor YaRN aliases no longer re-scale max_model_len"}
           ],
           "notable_flags": ["--enable-scale-out", "--load-format ipc_cache", "--engram-config", "--tool-call-parser k2_horizon"]
-    },
-    {
-          "version": "0.29",
-          "latest_patch": "0.29.0",
-          "released": "2026-09",
-          "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
-          "highlights": [
-                {"ko": "Model Runner V2가 모든 모델의 기본 러너로 전환 — CUDA graph 메모리 프로파일링으로 KV 캐시 자동 사이즈 정하기, 배치 샤딩 샘플링으로 스텝당 logits 메모리 1/TP 절감, shutdown/sleep 시 메모리 정상 해방. 일부 ROCm 모델만 MRV1 잔존", "en": "Model Runner V2 is now the default runner for all models — CUDA-graph memory profiling for KV-cache auto-sizing, batch-sharded sampling cuts per-step logits memory by 1/TP, memory released correctly on shutdown/sleep. Only a few ROCm models remain on MRV1"},
-                {"ko": "신규 모델: Qwen3.8-Flash-Next(BF16/FP8/NVFP4 + MTP) · GraniteSWA/GraniteMoeSWA(SWA 어텐션, 기존 Granite 구현으로) · NemotronH_Omni_Reasoning_V3(MTP) · Kimi K3 NVFP4 체크포인트. Hy4-preview(Tencent 770B/49B Gated-DSA MoE)는 이미 등재", "en": "New models: Qwen3.8-Flash-Next (BF16/FP8/NVFP4 + MTP) · GraniteSWA / GraniteMoeSWA (SWA attention, via the existing Granite implementation) · NemotronH_Omni_Reasoning_V3 (MTP) · Kimi K3 NVFP4 checkpoints. Hy4-preview (Tencent 770B/49B Gated-DSA MoE) already listed"},
-                {"ko": "신규 양자화 백엔드: b12x FP4 MoE(SM120/SM121 블랙웰 컨슈머) · FlashInfer TRT-LLM MXFP8 linear · AutoRound block-wise FP8 · Humming MoE(MXFP4 가중치 + block-FP8 액티베이션). 브레이킹: 10개 구 아키텍처 제거(MPT·Chameleon·GritLM 등) · PyAV 비디오 디코더 제거(OpenCV/Torchcodec 사용) · FlashInfer all-reduce 기본 활성화 · Anthropic Messages API용 /v1/messages/render 엔드포인트 신설 · 큐 어드미션 --max-num-queued-reqs/--max-num-queued-tokens", "en": "New quant backends: b12x FP4 MoE (SM120/SM121 Blackwell consumer), FlashInfer TRT-LLM MXFP8 linear, AutoRound block-wise FP8, Humming MoE (MXFP4 weights + block-FP8 activations). Breaking: 10 deprecated architectures removed (MPT, Chameleon, GritLM, ...), PyAV video decoder removed (use OpenCV/Torchcodec), FlashInfer all-reduce on by default, new /v1/messages/render endpoint for the Anthropic Messages API, queue admission via --max-num-queued-reqs/--max-num-queued-tokens"}
-          ],
-          "notable_flags": ["--max-num-queued-reqs", "--max-num-queued-tokens", "--linear-backend", "--moe-backend"]
     }
   ],
   "tool_calling": {
@@ -111,6 +112,7 @@
     "HYV4ForCausalLM": {"tool_parser": "hy_v4", "reasoning_parser": "hy_v4", "note": {"ko": "Tencent Hy4 Preview vLLM 공식 레시피(모델 카드, vllm/vllm-openai:hy4-preview 이미지) — --enable-auto-tool-choice --tool-call-parser hy_v4 --reasoning-parser hy_v4.", "en": "Tencent Hy4 Preview vLLM official recipe (model card, vllm/vllm-openai:hy4-preview image) — --enable-auto-tool-choice --tool-call-parser hy_v4 --reasoning-parser hy_v4."}},
     "SolarOpen2ForCausalLM": {"tool_parser": "solar_open2", "reasoning_parser": null, "note": {"ko": "모델 카드 명시 — --tool-call-parser solar_open2 --enable-auto-tool-choice.", "en": "Confirmed on the model card — --tool-call-parser solar_open2 --enable-auto-tool-choice."}},
     "InklingForConditionalGeneration": {"tool_parser": "inkling", "reasoning_parser": "inkling", "note": {"ko": "가변 reasoning-effort(thinking) 모델 — --tool-call-parser inkling --reasoning-parser inkling. Day-0 vLLM 공식 지원(BF16·NVFP4 체크포인트 둘 다).", "en": "Variable reasoning-effort (thinking) model — --tool-call-parser inkling --reasoning-parser inkling. Official vLLM Day-0 support (both BF16 and NVFP4 checkpoints)."}},
+    "Inkling2LoopForConditionalGeneration": {"tool_parser": "inkling", "reasoning_parser": "inkling", "note": {"ko": "Inkling 2 Mini — vLLM 0.35.0 공식 레시피(recipes.vllm.ai) 네이티브 등록: --reasoning-parser inkling + DSpark 스펙추레이티브 디코딩(--speculative-config method:dspark, 체크포인트에 bundled drafter) · 26B/3.5B active, 1M ctx, 텍스트+이미지 멀티모달 · 툴 파서는 Inkling 계열 inkling(1세대와 동일).", "en": "Inkling 2 Mini — natively registered in the vLLM 0.35.0 official recipe (recipes.vllm.ai): --reasoning-parser inkling + DSpark speculative decoding (--speculative-config method:dspark, drafter bundled in the checkpoint) · 26B/3.5B active, 1M context, text+image multimodal · tool parser uses the Inkling-family inkling (same as the first generation)."}},
     "KimiK3ForConditionalGeneration": {"tool_parser": "kimi_k3", "reasoning_parser": "kimi_k3", "note": {"ko": "vLLM 0.27.0에서 신규 네이티브 등록(KimiK3ForConditionalGeneration) — --tool-call-parser kimi_k3 --reasoning-parser kimi_k3. 896-expert MoE + KDA/Gated-MLA 하이브리드 어텐션, MXFP4 가중치는 Blackwell 계열 권장.", "en": "Newly registered native in vLLM 0.27.0 (KimiK3ForConditionalGeneration) — --tool-call-parser kimi_k3 --reasoning-parser kimi_k3. 896-expert MoE with KDA/Gated-MLA hybrid attention; MXFP4 weights recommend Blackwell-class hardware."}},
     "BailingMoeV3ForCausalLM": {"tool_parser": "ling3", "reasoning_parser": "ling3", "note": {"ko": "Ling 3.0 Flash — vLLM 0.28.0에서 upstream 네이티브 등록(BF16 + MTP 스펙추레이티브 디코딩) — --tool-call-parser ling3 --reasoning-parser ling3. 이전엔 inclusionAI 포크(vllm-ling-v3)만 가능.", "en": "Ling 3.0 Flash — upstreamed to vLLM 0.28.0 (BF16 + MTP speculative decoding) — --tool-call-parser ling3 --reasoning-parser ling3. Previously only inclusionAI's fork (vllm-ling-v3) could serve it."}},
     "BailingMoeV3VLForConditionalGeneration": {"tool_parser": "ling3", "reasoning_parser": "ling3", "note": {"ko": "Ling-3.2-air (BailingMoeV3VL 멀티모달) — vLLM 0.30.0부터 upstream 네이티브(bailing_moe_v3_vl) · --tool-call-parser ling3 --reasoning-parser ling3(모델 카드: chat template에서 파서가 ling3로 자동 해석).", "en": "Ling-3.2-air (BailingMoeV3VL multimodal) - upstream vLLM native since 0.30.0 (bailing_moe_v3_vl) · --tool-call-parser ling3 --reasoning-parser ling3 (per the model card, the parsers auto-resolve to ling3 from the chat template)."}},
