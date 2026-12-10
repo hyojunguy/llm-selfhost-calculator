@@ -73,7 +73,8 @@
     "Exaone4ForCausalLM": {"tier": "native"},
     "OlmoForCausalLM": {"tier": "native"},
     "Olmo2ForCausalLM": {"tier": "native"},
-    "StableLmForCausalLM": {"tier": "native"}
+    "StableLmForCausalLM": {"tier": "native"},
+    "NanbeigeForCausalLM": {"tier": "native", "min_ver": "0.5.20", "caveats": ["Nanbeige4.3-3B — SGLang v0.5.20+ 네이티브(nanbeige.py, Nanbeige4.2 최초 등재 · 동일 아키텍처), 1.0.0(pinned) 포함 · 모델 카드 공식 레시피: --reasoning-parser qwen3 --tool-call-parser qwen3_coder · Looped 아키텍처(2 pass) — 디코드 속도 실측 권장"]}
   },
   "versions": [
     {
@@ -122,6 +123,7 @@
   "tool_calling": {
     "_note": "SGLang 툴 콜링은 --tool-call-parser <parser>, thinking 모델은 --reasoning-parser <parser>를 함께 줍니다. parser 이름은 vLLM과 다릅니다(SGLang은 qwen25·deepseekv3·gpt-oss 식 표기). 릴리스마다 추가 — 최신 문서 확인.",
     "_default": {"tool_parser": null, "reasoning_parser": null, "note": {"ko": "이 아키텍처의 SGLang 네이티브 툴 파서는 미확인 — chat_template와 SGLang 문서에서 --tool-call-parser 값을 확인하세요.", "en": "No confirmed SGLang native tool parser for this architecture — check the chat_template and SGLang docs for --tool-call-parser."}},
+    "NanbeigeForCausalLM": {"tool_parser": "qwen3_coder", "reasoning_parser": "qwen3", "note": {"ko": "Nanbeige4.3-3B SGLang 공식 레시피(모델 카드) — --reasoning-parser qwen3 --tool-call-parser qwen3_coder (네이티브 nanbeige.py 구현, v0.5.20+).", "en": "Nanbeige4.3-3B SGLang official recipe (model card) — --reasoning-parser qwen3 --tool-call-parser qwen3_coder (native nanbeige.py implementation, v0.5.20+)."}},
     "ErgoForCausalLM": {"tool_parser": null, "reasoning_parser": null, "note": {"ko": "Amazon Ergo SGLang 공식 쿡북(lmsysorg/sglang:ergo) — 내장 ergo 어댑터: 툴콜은 CONTROL-token 구획으로 자동 파싱(--tool-call-parser 미설정), reasoning도 같은 어댑터로 분리(다른 --reasoning-parser 전달 금지) · xgrammar>=0.2.9 필수, 스키마 제약은 SGLANG_TOOL_STRICT_LEVEL=1.", "en": "Amazon Ergo SGLang official cookbook (lmsysorg/sglang:ergo) — built-in ergo adapter: tool calls are framed by CONTROL tokens and parsed automatically (--tool-call-parser left unset), reasoning split by the same adapter (do not pass a different --reasoning-parser) · xgrammar>=0.2.9 required; SGLANG_TOOL_STRICT_LEVEL=1 for schema constraints."}},
     "Qwen4MoeForConditionalGeneration": {"tool_parser": "qwen4", "reasoning_parser": "qwen4", "note": {"ko": "Qwen4-35B-A3B SGLang 공식 쿡북 — --tool-call-parser qwen4 --reasoning-parser qwen4 --trust-remote-code; auto도 Qwen4 파서로 해석됨.", "en": "Qwen4-35B-A3B SGLang official cookbook — --tool-call-parser qwen4 --reasoning-parser qwen4 --trust-remote-code; auto resolves to the Qwen4 parsers as well."}},
     "K2HorizonForCausalLM": {"tool_parser": "k2_horizon", "reasoning_parser": "k2_horizon", "note": {"ko": "IFM K2-Horizon SGLang 공식 쿡북 — 기본 레시피는 --reasoning-parser k2_horizon 활성화, 툴콜은 --tool-call-parser k2_horizon (전체 6개 체크포인트에서 기능 검증). v0.5.20 릴리스에 포함(소스 빌드 불요).", "en": "IFM K2-Horizon SGLang official cookbook - base recipe enables --reasoning-parser k2_horizon; tool calling uses --tool-call-parser k2_horizon (functionally validated across all six checkpoints). Included in the v0.5.20 release (no source build needed)."}},

@@ -52,7 +52,8 @@
     "CohereForCausalLM": {"tier": "native"},
     "Cohere2ForCausalLM": {"tier": "native"},
     "InternLM2ForCausalLM": {"tier": "native"},
-    "Starcoder2ForCausalLM": {"tier": "native"}
+    "Starcoder2ForCausalLM": {"tier": "native"},
+    "NanbeigeForCausalLM": {"tier": "unsupported", "caveats": ["NanbeigeForCausalLM — TensorRT-LLM 1.3.0(pinned) supported-models 문서 미등재, 모델 카드에도 언급 없음(커스텀 Looped 아키텍처 — 벤더 커스텀 커널 필요) · 2026-12-10 재확인"]}
   },
   "versions": [
     {
