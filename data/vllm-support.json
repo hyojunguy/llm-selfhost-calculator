@@ -1,9 +1,10 @@
 {
   "_note": "vLLM 서빙 준비도 판정 근거. native_architectures = vLLM이 전용 커널로 네이티브 지원하는 HF config.json architectures[] 문자열의 대표 목록(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 미지원은 아님). transformers 백엔드가 이제 네이티브 속도에 도달해, 네이티브 목록에 없어도 표준 아키텍처면 --model-impl transformers로 near-native 구동 가능. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 vLLM 릴리스마다 갱신한다(vllm_version 핀). 출처: vLLM supported_models 문서 + HF native-speed-vllm-transformers-backend 블로그(2026-07), 릴리스 노트(2026-11).",
-  "_updated": "2026-12-09",
+  "_updated": "2026-12-11",
   "vllm_version": "0.35.0",
   "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
   "native_architectures": [
+    "ZayaForCausalLM",
     "LlamaForCausalLM",
     "Llama4ForConditionalGeneration",
     "MistralForCausalLM",
@@ -103,6 +104,7 @@
     }
   ],
   "tool_calling": {
+    "ZayaForCausalLM": {"tool_parser": "zaya", "reasoning_parser": "zaya", "note": {"ko": "ZAYA1.5-8B-Diffusion vLLM 공식 레시피(모델 카드) — --enable-auto-tool-choice --tool-call-parser zaya --reasoning-parser zaya (vLLM 0.35.0 ZayaParser CONFIG_NAME zaya · 전용 이미지 vllm/vllm-openai:zaya · --speculative-config single_forward로 diffusion 셀프-스퓨레이션 활성화)", "en": "ZAYA1.5-8B-Diffusion vLLM official recipe (model card) — --enable-auto-tool-choice --tool-call-parser zaya --reasoning-parser zaya (vLLM 0.35.0 ZayaParser CONFIG_NAME zaya; dedicated vllm/vllm-openai:zaya image; --speculative-config single_forward enables diffusion self-speculation)."}},
     "_note": "vLLM 툴 콜링은 --enable-auto-tool-choice + --tool-call-parser <parser>가 필요하고, thinking/reasoning 모델은 --reasoning-parser <parser>를 함께 줍니다. 일부 모델은 tool용 chat_template를 별도로 지정해야 합니다. parser 이름은 vLLM 릴리스마다 추가/변경됩니다 — 최신 문서 확인.",
     "_default": {"tool_parser": null, "reasoning_parser": null, "note": {"ko": "이 아키텍처의 네이티브 툴 파서는 미확인입니다 — 모델 카드의 chat_template와 vLLM 문서에서 --tool-call-parser 값을 확인하세요(대개 hermes 또는 pythonic).", "en": "No confirmed native tool parser for this architecture — check the model card's chat_template and the vLLM docs for the --tool-call-parser value (often hermes or pythonic)."}},
     "NanbeigeForCausalLM": {"tool_parser": "qwen3_coder", "reasoning_parser": "qwen3", "note": {"ko": "Nanbeige4.3-3B vLLM 공식 레시피(모델 카드) — --enable-auto-tool-choice --reasoning-parser qwen3 --tool-call-parser qwen3_coder. vLLM 0.35.0 레지스트리가 NanbeigeForCausalLM을 transformers 백엔드(TransformersForCausalLM · auto_map 커스텀 코드)로 라우팅하므로 --trust-remote-code 필요.", "en": "Nanbeige4.3-3B vLLM official recipe (model card) — --enable-auto-tool-choice --reasoning-parser qwen3 --tool-call-parser qwen3_coder. The vLLM 0.35.0 registry routes NanbeigeForCausalLM to the transformers backend (TransformersForCausalLM, auto_map custom code), so --trust-remote-code is required."}},

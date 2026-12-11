@@ -1,6 +1,6 @@
 {
   "_note": "SGLang 서빙 준비도 판정 근거. arch_support = 모델의 HF config.json architectures[] 대표 문자열 → SGLang 지원 등급 매핑(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 완전 미지원은 아님). SGLang은 vLLM과 달리 python 모델 파일 레지스트리(sglang/srt/models) 기반이라, 레지스트리에 있으면 native. DeepSeek/MLA + DP-attention은 SGLang의 대표 강점 경로. 하이브리드 Mamba-2(NemotronH/GraniteMoeHybrid)와 신규 MoE는 vLLM보다 뒤늦게 들어와 partial로 본다. hardware = SGLang은 NVIDIA(CUDA)·AMD(ROCm)에서 돌고 Apple/NPU는 미지원. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 SGLang 릴리스마다 갱신한다(version 핀). 출처: SGLang supported_models 문서 + 릴리스 노트(2026-07). 모든 등급은 계획용 근사 — 실측 벤치 권장.",
-  "_updated": "2026-12-08",
+  "_updated": "2026-12-11",
   "version": "1.0.0",
   "docs": "https://docs.sglang.io/docs/supported-models",
   "image": "lmsysorg/sglang:v1.0.0",
@@ -11,6 +11,7 @@
     "note": "SGLang은 NVIDIA(CUDA)·AMD(ROCm) 가속기에서 동작합니다. Apple Silicon·NPU(Furiosa/Rebellions/Gaudi/Trainium)는 미지원 — 이 경우 vLLM(Apple: llama.cpp/MLX, NPU: 벤더 런타임)을 사용하세요."
   },
   "arch_support": {
+    "ZayaForCausalLM": {"tier": "native"},
     "K2HorizonForCausalLM": {"tier": "native", "min_ver": "0.5.20", "caveats": ["K2HorizonForCausalLM — SGLang v0.5.20 릴리스 등재(공식 릴리스 노트 New models 표, configs/k2_horizon.py) · k2_horizon tool/reasoning 파서 · 8×H200 TP8 BF16 FA3 검증(speed + GSM8K full)"]},
     "InklingForConditionalGeneration": {"tier": "native", "caveats": ["Day-0 지원 · NVIDIA는 BF16+NVFP4 체크포인트, AMD는 BF16만 — MI35X는 --attention-backend triton --moe-runner-backend aiter 필요"]},
     "KimiK3ForConditionalGeneration": {"tier": "native", "min_ver": "0.5.17", "caveats": ["Day-0 지원 v0.5.17 — DCP+DSpark 스펙 디코딩, chunked-prefill PP+TP 디코드, KDA-aware prefix caching, HiCache L2, 양자화 가중치 위 LoRA · NVIDIA GB300·AMD MI35X 검증"]},
