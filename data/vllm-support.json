@@ -1,6 +1,6 @@
 {
   "_note": "vLLM 서빙 준비도 판정 근거. native_architectures = vLLM이 전용 커널로 네이티브 지원하는 HF config.json architectures[] 문자열의 대표 목록(전수 아님 — 매칭되면 高신뢰, 미매칭이라고 미지원은 아님). transformers 백엔드가 이제 네이티브 속도에 도달해, 네이티브 목록에 없어도 표준 아키텍처면 --model-impl transformers로 near-native 구동 가능. quant_methods = --quantization 플래그로 받는 체크포인트 양자화 포맷. 이 파일은 vLLM 릴리스마다 갱신한다(vllm_version 핀). 출처: vLLM supported_models 문서 + HF native-speed-vllm-transformers-backend 블로그(2026-07), 릴리스 노트(2026-11).",
-  "_updated": "2026-12-11",
+  "_updated": "2026-12-12",
   "vllm_version": "0.35.0",
   "docs": "https://docs.vllm.ai/en/latest/models/supported_models/",
   "native_architectures": [
@@ -63,7 +63,8 @@
     "MuseGlimmerForConditionalGeneration",
     "K2HorizonForCausalLM",
     "MiMoV2ForCausalLM",
-    "Inkling2LoopForConditionalGeneration"
+    "Inkling2LoopForConditionalGeneration",
+    "MiniCPM5MoEForCausalLM"
   ],
   "versions": [
     {
@@ -126,6 +127,7 @@
     "ExaoneMoeForCausalLM": {"tool_parser": "qwen3_xml", "reasoning_parser": "qwen3", "note": {"ko": "K-EXAONE-2.0-750B-A37B 모델 카드 명시(vLLM 섹션) — --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-auto-tool-choice.", "en": "K-EXAONE-2.0-750B-A37B model card, vLLM section — --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-auto-tool-choice."}},
     "LlamaForCausalLM": {"tool_parser": "llama3_json", "reasoning_parser": null},
     "Llama4ForConditionalGeneration": {"tool_parser": "llama4_pythonic", "reasoning_parser": null},
+    "MiniCPM5MoEForCausalLM": {"tool_parser": "minicpm5", "reasoning_parser": null, "note": {"ko": "MiniCPM5-15B-A2.5B — vLLM 0.35.0 네이티브(tool_parsers/minicpm5xml_tool_parser.py, 레지스트리 이름 minicpm5) · XML 툴콜 포맷: --enable-auto-tool-choice --tool-call-parser minicpm5.", "en": "MiniCPM5-15B-A2.5B — vLLM 0.35.0 native (tool_parsers/minicpm5xml_tool_parser.py, registry name minicpm5) · XML tool-call format: --enable-auto-tool-choice --tool-call-parser minicpm5."}},
     "MistralForCausalLM": {"tool_parser": "mistral", "reasoning_parser": null, "note": {"ko": "Mistral 툴 템플릿 권장 — --tool-call-parser mistral (mistral_common 토크나이저 사용 시 정확도↑).", "en": "Prefer the Mistral tool template — --tool-call-parser mistral (more accurate with the mistral_common tokenizer)."}},
     "MixtralForCausalLM": {"tool_parser": "mistral", "reasoning_parser": null},
     "Qwen2ForCausalLM": {"tool_parser": "hermes", "reasoning_parser": null},
