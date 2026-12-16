@@ -57,30 +57,35 @@ ok("all curated models have vllm.tier", models.every(m => m.vllm && typeof m.vll
 // the sparse MoVA member of the family, released 2026-09-11; identical serving path:
 // --trust-remote-code per the official recipe, not in the pinned v0.29.0).
 // 9th entry: Raon-1-mini (Raon1MiniForCausalLM; custom modeling code with auto_map —
-// not in the vLLM 0.34.0 (pinned) or main registry; the official KRAFTON vLLM fork
+// not in the vLLM 0.35.0 (pinned) or main registry; the official KRAFTON vLLM fork
 // github.com/krafton-ai/vllm (raon branch) provides the raon_1 tool/reasoning parsers
 // + DFlash2 spec, so the pinned upstream is served via that fork, not native).
 // 10th entry: MemT-1.0-Pro (MemTNemotronHForCausalLM; custom modeling code with auto_map —
 // memory-native fine-tune of Nemotron-3-Ultra-550B-A55B with the MemT memory block; not in
-// the vLLM 0.34.0 (pinned) registry; the model card ships a Transformers-only recipe with
+// the vLLM 0.35.0 (pinned) registry; the model card ships a Transformers-only recipe with
 // trust_remote_code + mamba-ssm 2.3.2.post1 / causal-conv1d 1.6.2.post1, no vLLM recipe).
 // 11th entry: Qwen4-35B-A3B (Qwen4MoeForConditionalGeneration; first official Qwen4 open
-// release — not in the vLLM 0.34.0 (pinned) registry, which carries only Qwen4Exp*; the
-// arch alias (→ qwen4_exp module) is in vLLM main, so it lands in the next release. The
+// release — not in the vLLM 0.35.0 (pinned) registry, which carries only Qwen4Exp*; the
+// arch alias (→ qwen4_exp module) is in vLLM main but still not in 0.35.0 — pending in a later release. The
 // official recipe (recipes.vllm.ai, updated 2026-12-04) serves it via the dedicated
 // vllm/vllm-openai:qwen4 image + --trust-remote-code + the new qwen4 tool/reasoning parsers).
 // 12th entry: FLUNG 8B (FlungModel; Black Forest Labs' first text LLM, released 2026-12-04 —
 // a flow-matching / non-autoregressive "language flow" model; custom modeling code with
-// auto_map, not in the vLLM 0.34.0 (pinned) registry; the model card ships a Transformers-only
+// auto_map, not in the vLLM 0.35.0 (pinned) registry; the model card ships a Transformers-only
 // recipe with trust_remote_code, no vLLM recipe; CC BY-NC 4.0 research artifact).
 // 13th entry: Amazon Ergo (ErgoForCausalLM; Amazon FMR's 1.1T open-weights frontier MoE,
-// released 2026-12-01 — not in the vLLM 0.34.0 (pinned) release, support is on vLLM nightly;
+// released 2026-12-01 — not in the vLLM 0.35.0 (pinned) release, support is on vLLM nightly;
 // the official recipe (recipes.vllm.ai) serves it via the dedicated multi-arch image
 // vllm/vllm-openai:amazon-fmr-ergo with the ergo tool/reasoning parsers + DSpark draft).
+// 14th entry: Clef-2 (Cloudflare/clef-2, Qwen4MoeForConditionalGeneration; Cloudflare's
+// open-weights decision model, released 2026-12 — Qwen4-35B-A3B backbone + custom joint schema
+// head; not in the vLLM 0.35.0 (pinned) registry; the decision head is PyTorch-only
+// (trust_remote_code, joint_schema_model.py) and vLLM can serve the backbone via the official
+// qwen4 recipe — tier custom, ok=false).
 const VALID_TIERS = new Set(["native", "transformers", "custom", "unknown", "unsupported"]);
 ok("all curated resolve to a valid tier", models.every(m => VALID_TIERS.has(vllmVerdict({ curated: m }, support).tier)));
 ok("most curated resolve ok (native/transformers)",
-  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 13);
+  models.filter(m => vllmVerdict({ curated: m }, support).ok).length >= models.length - 14);
 
 // 3. vllmVerdict — fetched config, 3-tier
 const nativeArch = vllmVerdict({ config: { architectures: ["LlamaForCausalLM"] }, id: "x/y" }, support);
